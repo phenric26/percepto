@@ -201,6 +201,11 @@ const VISUALIZER_MAP: Partial<Record<VisualizerType, ComponentType<VisualizerPro
       default: m.TransformerLabVisualizer,
     })),
   ),
+  'mini-gpt-lab': lazy(() =>
+    import('../visualizers/MiniGPTLabVisualizer').then((m) => ({
+      default: m.MiniGPTLabVisualizer,
+    })),
+  ),
 };
 
 export function renderLazyDemo(demoKey: DemoKey) {

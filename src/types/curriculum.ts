@@ -39,6 +39,7 @@ export type VisualizerType =
   | 'quantization'
   | 'context-window'
   | 'rag-context'
+  | 'mini-gpt-lab'
   | 'sandbox'
   | 'generalization';
 

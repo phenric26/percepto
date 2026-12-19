@@ -1,4 +1,5 @@
 import { Lesson } from '../types/curriculum';
+import { MINI_GPT_PYTORCH_CODE } from '../engine/miniGpt';
 
 export const MODULE_5_LESSONS: Lesson[] = [
   {
@@ -453,6 +454,72 @@ export const MODULE_5_LESSONS: Lesson[] = [
             'Indexar os documentos offline permite que, na hora da pergunta (online), o sistema apenas transforme a pergunta em vetor q e faça uma busca rápida por cosseno.',
         },
         codeHighlight: [2, 5, 6, 7, 9],
+      },
+    ],
+  },
+  // =========================================================================
+  // 5.8 — Projeto Capstone: Treine seu Mini-GPT no Navegador
+  // =========================================================================
+  {
+    id: 'mini-gpt',
+    moduleId: 'module-5',
+    number: '5.8',
+    title: 'Capstone: Treine seu Mini-GPT',
+    subtitle: 'Junte Embeddings, Contexto, Cross-Entropy e Amostragem treinando ao vivo',
+    visualizer: 'mini-gpt-lab',
+    duration: '12 min',
+    pytorchCode: MINI_GPT_PYTORCH_CODE.split('\n'),
+    steps: [
+      {
+        id: 'mini-gpt-1',
+        title: 'Do ruído aleatório à geração de texto',
+        body: '',
+        blocks: {
+          context: [
+            'Ao longo de toda a trilha, vimos cada peça separada: Embeddings (3.2), Janela de Contexto (5.6), Máscara Causal (4.3), Cross-Entropy Loss (1.4), Backpropagation (1.5) e Amostragem com Temperatura + Top-p (5.1).',
+            'Neste projeto final, inspirado em "Let\'s build GPT: from scratch" (Andrej Karpathy) e "Build a Large Language Model (From Scratch)" (Sebastian Raschka), todas essas peças rodam juntas em um modelo autoregressivo real treinável direto no seu navegador — sem GPU e sem setup.',
+          ],
+          anatomyType: 'transformer-block',
+          anatomyCaption:
+            'Fluxo completo do Mini-GPT: janela de contexto [T] → tabela de embeddings [T, d] → projeção linear para logits [V] → Softmax + Cross-Entropy Loss no treino e amostragem (T, Top-p) na geração.',
+          equation: 'x[1..T] → E[T, d] → Logits[V] → Softmax → L = -log P(alvo)',
+          theory: [
+            'Antes do primeiro passo de treino, os pesos são aleatórios: para um vocabulário de V caracteres, o modelo chuta quase uniformemente (1/V), produzindo uma Cross-Entropy Loss inicial próxima de ln(V) ≈ 3.0.',
+            'A cada passo de SGD, o modelo lê janelas de T = 4 caracteres, prevê o 5º caractere, calcula o erro (probs − one_hot(alvo)) e atualiza tanto a matriz de saída W quanto a tabela de Embeddings E via Backpropagation.',
+            'Na geração, o modelo trabalha de forma autoregressiva: sorteia 1 caractere com Temperatura e Top-p, desloca a janela 1 posição para a direita e repete o processo.',
+          ],
+          guidedExample: {
+            title: 'O que observar durante o treino ao vivo abaixo',
+            intro:
+              'Escolha um dos 3 mini-corpora em português (Versos curtos, Nomes brasileiros ou Mini-código Python) e acompanhe a transição do modelo em três fases:',
+            dictionary: [
+              'Passo 0 (Loss ≈ 3.0) = saída puramente aleatória, sem sílabas nem espaços corretos',
+              'Passos 25–80 (Loss ≈ 1.2) = o modelo aprende vogais, consoantes, quebras de linha e prefixos comuns',
+              'Passos 100+ (Loss < 0.8) = o modelo gera palavras inteiras e estrutura sintática coerente do corpus',
+            ],
+            calculations: [],
+          },
+          simulatorBridge:
+            'No laboratório abaixo, aperte "Treinar Mini-GPT" e observe a curva de Loss cair em tempo real:\n• Teste alterar a Temperatura (0.2 vs 1.8) e Top-p depois de treinar para ver a diferença entre memorização fiel e criatividade caótica.\n• Troque para "Mini-código Python" e veja o modelo aprender "def", parênteses e "return" do zero.\n• Clique em "Baixar .ipynb (PyTorch Colab)" para levar a versão completa com Multi-Head Self-Attention para o Google Colab.',
+        },
+        mission: {
+          id: 'mission-mini-gpt-train',
+          objective:
+            'Treine o Mini-GPT por pelo menos 80 passos até reduzir a Cross-Entropy Loss abaixo de 50% do valor inicial.',
+        },
+        prediction: {
+          question:
+            'Se o vocabulário tem V = 25 caracteres e os pesos começam aleatórios (chute uniforme 1/25), qual será aproximadamente a Cross-Entropy Loss inicial?',
+          options: [
+            'ln(25) ≈ 3.22',
+            '0.00 (sem erro antes de treinar)',
+            '25.0 (igual ao tamanho do vocabulário)',
+          ],
+          correctIndex: 0,
+          explanation:
+            'No chute uniforme P(alvo) = 1/V, a Cross-Entropy é -log(1/V) = ln(V). Esse é o teste de sanidade clássico que Karpathy ensina antes de rodar qualquer treino de LLM.',
+        },
+        codeHighlight: [22, 23, 35, 36, 41],
       },
     ],
   },
