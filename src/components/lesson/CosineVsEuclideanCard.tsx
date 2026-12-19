@@ -38,7 +38,7 @@ export function CosineVsEuclideanCard() {
         </button>
       </div>
 
-      <svg viewBox="0 0 420 162" className="mx-auto w-full max-w-[420px]">
+      <svg viewBox="0 0 420 162" className="w-full max-w-[420px]">
         <defs>
           <marker id="arr-ce-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />

@@ -131,7 +131,7 @@ export function PositionalEncodingWalkthrough() {
         </div>
 
         {/* Sinusoidal waves SVG */}
-        <svg viewBox="0 0 480 132" className="mx-auto w-full max-w-[480px]">
+        <svg viewBox="0 0 480 132" className="w-full max-w-[480px]">
           <line x1="44" y1="72" x2="444" y2="72" stroke="#C9C3B8" strokeWidth="1" />
           <path d={makeWave(1.0, false)} fill="none" stroke="#1D4ED8" strokeWidth="2" opacity="0.85" />
           <path d={makeWave(0.42, true)} fill="none" stroke="#B84A27" strokeWidth="2" opacity="0.75" strokeDasharray="4 2" />

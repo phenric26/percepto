@@ -163,7 +163,7 @@ export function ResNetStepWalkthrough() {
 
       {/* 3D Isometric Highway + Animated Backprop Pulse */}
       <div className="mb-4 overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 600 180" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 180" className="w-full max-w-[600px]">
           <text x="300" y="18" textAnchor="middle" className="fill-[#625E57] font-mono text-[9.5px] font-semibold">
             {isRes
               ? 'Autoestrada 3D (+ x): o pulso de gradiente volta intacto da direita para a esquerda'

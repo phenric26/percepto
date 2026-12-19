@@ -29,7 +29,7 @@ function Padding3D() {
           {padOn ? 'Ver sem Padding (P = 0)' : 'Ver com Padding (P = 1)'}
         </button>
       </div>
-      <svg viewBox="0 0 460 132" className="mx-auto w-full max-w-[460px]">
+      <svg viewBox="0 0 460 132" className="w-full max-w-[460px]">
         {/* Left: Input + optional dashed 3D border ring */}
         <text x="128" y="18" textAnchor="middle" className="fill-[#625E57] font-mono text-[9px] font-semibold">
           Entrada 3×3 {padOn ? '+ moldura de zeros' : '(sem borda)'}
@@ -162,7 +162,7 @@ function Stride3D() {
         </div>
       </div>
 
-      <svg viewBox="0 0 460 132" className="mx-auto w-full max-w-[460px]">
+      <svg viewBox="0 0 460 132" className="w-full max-w-[460px]">
         <text x="128" y="18" textAnchor="middle" className="fill-[#625E57] font-mono text-[9px] font-semibold">
           Laje 5×5 + filtro 3×3 pulando de {stride} em {stride}
         </text>
@@ -263,7 +263,7 @@ function Dilation3D() {
         </button>
       </div>
 
-      <svg viewBox="0 0 460 132" className="mx-auto w-full max-w-[460px]">
+      <svg viewBox="0 0 460 132" className="w-full max-w-[460px]">
         <text x="148" y="18" textAnchor="middle" className="fill-[#625E57] font-mono text-[9px] font-semibold">
           Laje 5×5 · mesmos 9 pesos flutuando acima
         </text>

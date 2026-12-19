@@ -115,7 +115,7 @@ export function TransferLearningWalkthrough() {
 
       {/* ResNet-18 Backbone SVG */}
       <div className="overflow-x-auto py-2">
-        <svg viewBox="0 0 650 135" className="mx-auto w-full max-w-[740px]">
+        <svg viewBox="0 0 650 135" className="w-full max-w-[740px]">
           {stages.map((st, idx) => {
             const trainable = mode.blocks[idx];
             return (

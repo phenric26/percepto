@@ -97,7 +97,7 @@ export function LSTMStepWalkthrough() {
 
       {/* Focused animated conveyor belt SVG */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 560 155" className="mx-auto w-full max-w-[560px]">
+        <svg viewBox="0 0 560 155" className="w-full max-w-[560px]">
           <line x1="28" y1="48" x2="532" y2="48" stroke="#2F6F4E" strokeWidth="4" />
           <text x="58" y="34" textAnchor="middle" className="fill-[#2F6F4E] font-mono text-[10px] font-bold">
             C(t−1) = {cPrev.toFixed(2)}

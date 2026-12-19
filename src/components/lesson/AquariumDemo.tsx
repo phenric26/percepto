@@ -67,7 +67,7 @@ export function AquariumDemo() {
 
       {/* Live Schematic Diagram matching AnatomyDiagram style */}
       <div className="mb-4 overflow-x-auto space-y-2 py-1">
-        <svg viewBox="0 0 680 210" className="mx-auto w-full max-w-[660px]">
+        <svg viewBox="0 0 680 210" className="w-full max-w-[660px]">
           <defs>
             <marker id="aq-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />

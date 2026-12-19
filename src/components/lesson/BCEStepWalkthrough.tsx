@@ -165,7 +165,7 @@ export function BCEStepWalkthrough() {
             </p>
           </div>
         ) : (
-          <svg viewBox={`0 0 ${w} ${h}`} className="mx-auto w-full max-w-[480px]">
+          <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[480px]">
             {/* Axes */}
             <line x1={padL} y1={h - padB} x2={w - padR} y2={h - padB} stroke="#C9C3B8" strokeWidth="1.2" />
             <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke="#C9C3B8" strokeWidth="1.2" />

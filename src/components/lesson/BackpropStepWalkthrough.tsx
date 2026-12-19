@@ -105,7 +105,7 @@ export function BackpropStepWalkthrough() {
 
       {/* Focused Graph SVG */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 600 165" className="mx-auto w-full max-w-[580px]">
+        <svg viewBox="0 0 600 165" className="w-full max-w-[580px]">
           {/* Forward edges */}
           <line x1="80" y1="68" x2="205" y2="68" stroke="#1D4ED8" strokeWidth={stage === 0 ? 2.5 : 1.5} opacity={stage === 0 || stage === 3 ? 1 : 0.35} />
           <line x1="255" y1="68" x2="380" y2="68" stroke="#1D4ED8" strokeWidth={stage === 0 ? 2.5 : 1.5} opacity={stage === 0 || stage === 3 ? 1 : 0.35} />

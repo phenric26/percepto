@@ -102,7 +102,7 @@ export function CosineSimilarityWalkthrough() {
 
       <div className="overflow-x-auto space-y-3 py-1">
         {stage <= 1 ? (
-          <svg viewBox="0 0 460 165" className="mx-auto w-full max-w-[460px]">
+          <svg viewBox="0 0 460 165" className="w-full max-w-[460px]">
             <defs>
               <marker id="arr-w-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -142,7 +142,7 @@ export function CosineSimilarityWalkthrough() {
             )}
           </svg>
         ) : (
-          <svg viewBox="0 0 460 175" className="mx-auto w-full max-w-[460px]">
+          <svg viewBox="0 0 460 175" className="w-full max-w-[460px]">
             <defs>
               <marker id="arr-a-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />

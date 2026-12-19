@@ -115,7 +115,7 @@ export function QKV3DAnatomy({ caption }: QKV3DAnatomyProps) {
       </div>
 
       <div className="overflow-x-auto py-3">
-        <svg viewBox="0 0 620 242" className="mx-auto w-full max-w-[620px]">
+        <svg viewBox="0 0 620 242" className="w-full max-w-[620px]">
           <text x="80" y="22" textAnchor="middle" className="fill-[#1A1918] font-mono text-[9.5px] font-semibold">
             Embedding x [1×2]
           </text>

@@ -240,7 +240,7 @@ export function LRScheduleStepWalkthrough() {
       </div>
 
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox={`0 0 ${w} ${h}`} className="mx-auto w-full max-w-[480px]">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[480px]">
           <line x1={padL} y1={h - padB} x2={w - padR} y2={h - padB} stroke="#C9C3B8" strokeWidth="1.2" />
           <line x1={padL} y1={padT} x2={padL} y2={h - padB} stroke="#C9C3B8" strokeWidth="1.2" />
           <text x={padL - 6} y={toY(1) + 3} textAnchor="end" className="fill-[#625E57] font-mono text-[9px]">max</text>

@@ -139,7 +139,7 @@ export function ConvArithmeticWalkthrough() {
 
       {/* Isometric 3D Slab Transformation */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 600 220" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 220" className="w-full max-w-[600px]">
           <text x="150" y="22" textAnchor="middle" className="fill-[#1A1918] font-mono text-[10px] font-semibold">
             Entrada com Padding: {paddedSize}×{paddedSize} (k' efetivo = {kEff}×{kEff})
           </text>

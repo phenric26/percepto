@@ -126,7 +126,7 @@ export function MLPStepWalkthrough() {
       {/* Focused Stage SVG */}
       <div className="overflow-x-auto space-y-3 py-1">
         {stage < 4 ? (
-          <svg viewBox="0 0 640 165" className="mx-auto w-full max-w-[620px]">
+          <svg viewBox="0 0 640 165" className="w-full max-w-[620px]">
             {/* Connections */}
             <line x1="76" y1="48" x2="180" y2="48" stroke="#1D4ED8" strokeWidth={stage === 1 ? 2.4 : 1.2} opacity={stage >= 1 ? 0.9 : 0.25} />
             <line x1="76" y1="48" x2="180" y2="118" stroke="#1D4ED8" strokeWidth={stage === 1 ? 2.4 : 1.2} opacity={stage >= 1 ? 0.9 : 0.25} />

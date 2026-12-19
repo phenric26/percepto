@@ -247,7 +247,7 @@ export function QKVStepWalkthrough() {
           <span className="text-[#1D4ED8]">Linha em foco: "{tok}"</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="mx-auto w-full max-w-[380px] border-collapse font-mono text-xs tabular-nums">
+          <table className="w-full max-w-[380px] border-collapse font-mono text-xs tabular-nums">
             <thead>
               <tr>
                 <th className="p-1.5 text-left text-[#625E57]">Q ↓ / K →</th>

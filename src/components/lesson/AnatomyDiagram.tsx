@@ -10,7 +10,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
     <figure className="my-6">
       <div className="overflow-x-auto">
         {type === 'perceptron' && (
-          <svg viewBox="0 0 680 195" className="mx-auto w-full max-w-[760px]">
+          <svg viewBox="0 0 680 195" className="w-full max-w-[760px]">
             <defs>
               <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -64,7 +64,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'activation' && (
-          <svg viewBox="0 0 680 300" className="mx-auto w-full max-w-[660px]">
+          <svg viewBox="0 0 680 300" className="w-full max-w-[660px]">
             <defs>
               <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -151,7 +151,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'mlp' && (
-          <svg viewBox="0 0 640 315" className="mx-auto w-full max-w-[620px]">
+          <svg viewBox="0 0 640 315" className="w-full max-w-[620px]">
             <defs>
               <marker id="arr-mlp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -243,7 +243,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'gradient-descent' && (
-          <svg viewBox="0 0 600 150" className="mx-auto w-full max-w-[580px]">
+          <svg viewBox="0 0 600 150" className="w-full max-w-[580px]">
             <defs>
               <marker id="arr-gd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#B84A27" />
@@ -263,7 +263,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'backprop' && (
-          <svg viewBox="0 0 620 165" className="mx-auto w-full max-w-[600px]">
+          <svg viewBox="0 0 620 165" className="w-full max-w-[600px]">
             <defs>
               <marker id="arr-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -302,7 +302,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'sandbox' && (
-          <svg viewBox="0 0 600 140" className="mx-auto w-full max-w-[580px]">
+          <svg viewBox="0 0 600 140" className="w-full max-w-[580px]">
             <defs>
               <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -327,7 +327,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'bce' && (
-          <svg viewBox="0 0 660 175" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 175" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-bce" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -362,7 +362,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'feature-engineering' && (
-          <svg viewBox="0 0 660 175" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 175" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-fe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -395,7 +395,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'regularization' && (
-          <svg viewBox="0 0 660 185" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 185" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-reg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -441,7 +441,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'generalization' && (
-          <svg viewBox="0 0 660 220" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 220" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-gen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -507,7 +507,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'optimizers' && (
-          <svg viewBox="0 0 660 205" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 205" className="w-full max-w-[640px]">
             <text x="330" y="20" textAnchor="middle" className="fill-[#1A1918] font-mono text-[10px] font-semibold">
               TRAJETÓRIA EM UM VALE ESTREITO (VISTA DE CIMA)
             </text>
@@ -563,7 +563,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'weight-init' && (
-          <svg viewBox="0 0 660 190" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 190" className="w-full max-w-[640px]">
             {/* Panel 1: Zero Init */}
             <rect x="16" y="18" width="198" height="154" rx="8" fill="#F3EFE8" stroke="#B84A27" strokeWidth="1.5" />
             <text x="115" y="40" textAnchor="middle" className="fill-[#B84A27] font-mono text-[9.5px] font-semibold">
@@ -624,7 +624,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'lr-schedules' && (
-          <svg viewBox="0 0 660 190" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 190" className="w-full max-w-[640px]">
             <text x="330" y="20" textAnchor="middle" className="fill-[#1A1918] font-mono text-[10px] font-semibold">
               EVOLUÇÃO DA LEARNING RATE (η) AO LONGO DO TREINO
             </text>
@@ -673,7 +673,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'debugging' && (
-          <svg viewBox="0 0 660 185" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 185" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-dbg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -721,7 +721,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'image-tensors' && (
-          <svg viewBox="0 0 660 190" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 190" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-img" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -762,7 +762,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'conv2d' && (
-          <svg viewBox="0 0 660 190" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 190" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-c2d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -842,7 +842,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'conv-arithmetic' && (
-          <svg viewBox="0 0 660 185" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 185" className="w-full max-w-[640px]">
             {/* Padding */}
             <rect x="18" y="20" width="194" height="145" rx="8" fill="#F3EFE8" stroke="#E6E2DA" strokeWidth="1.4" />
             <text x="115" y="42" textAnchor="middle" className="fill-[#1D4ED8] font-mono text-[9.5px] font-semibold">PADDING (P = 1)</text>
@@ -888,7 +888,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'receptive-field' && (
-          <svg viewBox="0 0 660 185" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 185" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-rf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -924,7 +924,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'pooling-softmax' && (
-          <svg viewBox="0 0 660 175" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 175" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-ps" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -959,7 +959,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'cnn-arch' && (
-          <svg viewBox="0 0 660 175" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 175" className="w-full max-w-[640px]">
             <line x1="48" y1="106" x2="612" y2="106" stroke="#C9C3B8" strokeWidth="2" />
             {[
               { x: 96, year: '1998', name: 'LeNet-5', note: '60K params · MNIST', color: '#625E57' },
@@ -982,7 +982,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'resnet' && (
-          <svg viewBox="0 0 660 190" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 190" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-res" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1030,7 +1030,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'cnn-lab' && (
-          <svg viewBox="0 0 660 155" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 155" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-clab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1055,7 +1055,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'bpe-tokenization' && (
-          <svg viewBox="0 0 660 165" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 165" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-bpe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1083,7 +1083,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'cosine-word2vec' && (
-          <svg viewBox="0 0 660 185" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 185" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-cos-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -1130,7 +1130,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'positional-encoding' && (
-          <svg viewBox="0 0 660 165" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 165" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-pe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1159,7 +1159,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'rnn' && (
-          <svg viewBox="0 0 660 175" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 175" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-rnn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -1190,7 +1190,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'lstm' && (
-          <svg viewBox="0 0 660 185" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 185" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-lstm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#2F6F4E" />
@@ -1225,7 +1225,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'seq-lab' && (
-          <svg viewBox="0 0 660 155" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 155" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-sl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1249,7 +1249,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'self-attention' && (
-          <svg viewBox="0 0 660 198" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 198" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
@@ -1307,7 +1307,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'multi-head' && (
-          <svg viewBox="0 0 660 205" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 205" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1358,7 +1358,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'transformer-block' && (
-          <svg viewBox="0 0 660 206" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 206" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-tb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1433,7 +1433,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'transformer-lab' && (
-          <svg viewBox="0 0 660 155" className="mx-auto w-full max-w-[640px]">
+          <svg viewBox="0 0 660 155" className="w-full max-w-[640px]">
             <defs>
               <marker id="arr-tl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1464,7 +1464,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
           type === 'lora' ||
           type === 'quantization' ||
           type === 'context-window') && (
-          <svg viewBox="0 0 680 150" className="mx-auto w-full max-w-[760px]">
+          <svg viewBox="0 0 680 150" className="w-full max-w-[760px]">
             <defs>
               <marker id="arr-m5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1571,7 +1571,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
         )}
 
         {type === 'rag-context' && (
-          <svg viewBox="0 0 680 220" className="mx-auto w-full max-w-[760px]">
+          <svg viewBox="0 0 680 220" className="w-full max-w-[760px]">
             <defs>
               <marker id="arr-rag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
@@ -1633,7 +1633,7 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
       </div>
 
       {caption && (
-        <figcaption className="mx-auto mt-4 max-w-[65ch] border-t border-[#E6E2DA] pt-3 text-center text-xs leading-relaxed text-[#625E57]">
+        <figcaption className="mt-4 max-w-[65ch] border-t border-[#E6E2DA] pt-3 text-left text-xs leading-relaxed text-[#625E57]">
           {caption}
         </figcaption>
       )}

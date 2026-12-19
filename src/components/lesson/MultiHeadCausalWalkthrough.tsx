@@ -161,7 +161,7 @@ export function MultiHeadCausalWalkthrough() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="mx-auto w-full max-w-[460px] border-collapse font-mono text-xs tabular-nums">
+          <table className="w-full max-w-[460px] border-collapse font-mono text-xs tabular-nums">
             <thead>
               <tr>
                 <th className="p-1.5 text-left text-[10px] text-[#625E57]">Q ↓ / K →</th>

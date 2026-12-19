@@ -48,7 +48,7 @@ export function Tensor3DAnatomy({ caption }: Tensor3DAnatomyProps) {
       </div>
 
       <div className="overflow-x-auto py-3">
-        <svg viewBox="0 0 600 226" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 226" className="w-full max-w-[600px]">
           <defs>
             <marker id="arr-3d-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />

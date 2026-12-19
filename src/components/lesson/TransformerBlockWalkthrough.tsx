@@ -76,7 +76,7 @@ export function TransformerBlockWalkthrough() {
 
       {/* Animated schematic */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 640 198" className="mx-auto w-full max-w-[640px]">
+        <svg viewBox="0 0 640 198" className="w-full max-w-[640px]">
           <defs>
             <marker id="arr-tbw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
