@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
+import {
+  ReviewProgressMap,
+  ReviewRating,
+  reviewCard,
+} from '../utils/spacedRepetition';
 
 export const LESSONS_STORAGE_KEY = 'dl-visual-completed-lessons-v1';
 export const MISSIONS_STORAGE_KEY = 'dl-visual-completed-missions-v1';
+export const REVIEW_STORAGE_KEY = 'dl-visual-review-v1';
 
 export interface ProgressSnapshot {
   version: 1;
   exportedAt: string;
   completedLessons: string[];
   completedMissions: string[];
+  reviewMap?: ReviewProgressMap;
 }
 
 function dedupeStrings(items: unknown): string[] {
@@ -32,31 +39,55 @@ function readStoredList(key: string): string[] {
   }
 }
 
+function readStoredReviewMap(): ReviewProgressMap {
+  try {
+    const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as ReviewProgressMap)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 export function serializeProgress(
   completedLessons: string[],
   completedMissions: string[],
+  reviewMap?: ReviewProgressMap,
 ): string {
   const snapshot: ProgressSnapshot = {
     version: 1,
     exportedAt: new Date().toISOString(),
     completedLessons: dedupeStrings(completedLessons),
     completedMissions: dedupeStrings(completedMissions),
+    ...(reviewMap && Object.keys(reviewMap).length > 0 ? { reviewMap } : {}),
   };
   return JSON.stringify(snapshot, null, 2);
 }
 
 export function parseProgressImport(
   rawJson: string,
-): { completedLessons: string[]; completedMissions: string[] } | null {
+): {
+  completedLessons: string[];
+  completedMissions: string[];
+  reviewMap?: ReviewProgressMap;
+} | null {
   try {
     const parsed = JSON.parse(rawJson) as Record<string, unknown>;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
     if (!Array.isArray(parsed.completedLessons) && !Array.isArray(parsed.completedMissions)) {
       return null;
     }
+    const reviewMap =
+      parsed.reviewMap && typeof parsed.reviewMap === 'object' && !Array.isArray(parsed.reviewMap)
+        ? (parsed.reviewMap as ReviewProgressMap)
+        : undefined;
     return {
       completedLessons: dedupeStrings(parsed.completedLessons),
       completedMissions: dedupeStrings(parsed.completedMissions),
+      ...(reviewMap ? { reviewMap } : {}),
     };
   } catch {
     return null;
@@ -70,6 +101,7 @@ export function useProgress() {
   const [completedMissionIds, setCompletedMissionIds] = useState<string[]>(() =>
     readStoredList(MISSIONS_STORAGE_KEY),
   );
+  const [reviewMap, setReviewMap] = useState<ReviewProgressMap>(() => readStoredReviewMap());
 
   useEffect(() => {
     try {
@@ -86,6 +118,21 @@ export function useProgress() {
       // Ignore storage quota errors
     }
   }, [completedMissionIds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewMap));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [reviewMap]);
+
+  const rateReviewCard = useCallback((cardId: string, rating: ReviewRating) => {
+    setReviewMap((prev) => ({
+      ...prev,
+      [cardId]: reviewCard(prev[cardId], rating),
+    }));
+  }, []);
 
   const markCompleted = useCallback((lessonId: string) => {
     setCompletedIds((prev) => (prev.includes(lessonId) ? prev : [...prev, lessonId]));
@@ -106,8 +153,8 @@ export function useProgress() {
   );
 
   const exportProgress = useCallback(
-    () => serializeProgress(completedIds, completedMissionIds),
-    [completedIds, completedMissionIds],
+    () => serializeProgress(completedIds, completedMissionIds, reviewMap),
+    [completedIds, completedMissionIds, reviewMap],
   );
 
   const importProgress = useCallback((rawJson: string): boolean => {
@@ -115,19 +162,25 @@ export function useProgress() {
     if (!parsed) return false;
     setCompletedIds((prev) => dedupeStrings([...prev, ...parsed.completedLessons]));
     setCompletedMissionIds((prev) => dedupeStrings([...prev, ...parsed.completedMissions]));
+    if (parsed.reviewMap) {
+      setReviewMap((prev) => ({ ...prev, ...parsed.reviewMap }));
+    }
     return true;
   }, []);
 
   const resetProgress = useCallback(() => {
     setCompletedIds([]);
     setCompletedMissionIds([]);
+    setReviewMap({});
   }, []);
 
   return {
     completedIds,
     completedMissionIds,
+    reviewMap,
     markCompleted,
     markMissionCompleted,
+    rateReviewCard,
     isCompleted,
     isMissionCompleted,
     exportProgress,

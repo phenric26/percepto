@@ -1,12 +1,16 @@
-import { BookOpen, Check, Lock, RotateCcw, Search } from 'lucide-react';
+import { BookOpen, Briefcase, Check, Layers, Lock, RotateCcw, Search } from 'lucide-react';
 import { CURRICULUM, getAllLessons } from '../../data/curriculum';
+import { AppView } from '../../utils/urlState';
 
 interface SidebarProps {
   activeLessonId: string | null;
+  activeView: AppView;
+  dueReviewCount: number;
   completedIds: string[];
   completedMissionCount: number;
   totalMissions: number;
   onSelectHome: () => void;
+  onSelectView: (view: AppView) => void;
   onSelectLesson: (lessonId: string) => void;
   onOpenSearch: () => void;
   onResetProgress: () => void;
@@ -14,10 +18,13 @@ interface SidebarProps {
 
 export function Sidebar({
   activeLessonId,
+  activeView,
+  dueReviewCount,
   completedIds,
   completedMissionCount,
   totalMissions,
   onSelectHome,
+  onSelectView,
   onSelectLesson,
   onOpenSearch,
   onResetProgress,
@@ -77,14 +84,45 @@ export function Sidebar({
 
         <button
           onClick={onSelectHome}
-          className={`mb-5 flex w-full items-center gap-2 px-3 py-2 text-xs font-medium transition-colors ${
-            activeLessonId === null
+          className={`mb-1 flex w-full items-center gap-2 px-3 py-2 text-xs font-medium transition-colors ${
+            activeLessonId === null && activeView === 'home'
               ? 'border-l-2 border-[#1A1918] text-[#1A1918]'
               : 'border-l-2 border-transparent text-[#625E57] hover:text-[#1A1918]'
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" />
           Índice da trilha
+        </button>
+
+        <button
+          onClick={() => onSelectView('review')}
+          className={`mb-1 flex w-full items-center justify-between px-3 py-1.5 text-xs transition-colors ${
+            activeLessonId === null && activeView === 'review'
+              ? 'border-l-2 border-[#1A1918] font-medium text-[#1A1918]'
+              : 'border-l-2 border-transparent text-[#625E57] hover:text-[#1A1918]'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2">
+            <Layers className="h-3.5 w-3.5" />
+            Revisão espaçada
+          </span>
+          {dueReviewCount > 0 && (
+            <span className="font-mono text-[10px] text-[#B84A27] tabular-nums">
+              {dueReviewCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => onSelectView('interviews')}
+          className={`mb-5 flex w-full items-center gap-2 px-3 py-1.5 text-xs transition-colors ${
+            activeLessonId === null && activeView === 'interviews'
+              ? 'border-l-2 border-[#1A1918] font-medium text-[#1A1918]'
+              : 'border-l-2 border-transparent text-[#625E57] hover:text-[#1A1918]'
+          }`}
+        >
+          <Briefcase className="h-3.5 w-3.5" />
+          Entrevistas técnicas
         </button>
 
         <div className="space-y-6">
