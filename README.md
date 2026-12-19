@@ -3,8 +3,12 @@
 Um laboratório visual em português para você **entender** redes neurais antes de codá-las. Zero setup — manipule pesos, ativações, gradientes, convoluções, embeddings e atenção direto no navegador.
 
 > **Demo online:** https://percepto-dl.vercel.app/
->
-> **Prévia visual:** substitua esta linha por um GIF curto (5–8s) de um simulador em ação (ex.: Aquário/ReLU, Conv2D deslizando ou Self-Attention no Laboratório 4.5).
+
+![Percepto — capa editorial](public/og-image.png)
+
+| Lição 1.1 — Perceptron (Modo aula) | Lição 4.5 — Laboratório de Atenção (Modo aula) |
+| :---: | :---: |
+| ![Percepto — Lição 1.1 Perceptron](public/preview-perceptron.png) | ![Percepto — Lição 4.5 Transformer Lab](public/preview-transformer.png) |
 
 ---
 
@@ -76,5 +80,5 @@ A lista completa da base técnica, didática, pedagógica e de design editorial 
 ## Checklist rápido pós-deploy
 
 - [x] Atualizar URL de produção (`https://percepto-dl.vercel.app/`).
-- [ ] Adicionar `og:image` em `index.html` com uma captura 1200×630 da interface.
-- [ ] Inserir 1–2 GIFs curtos mostrando os simuladores em ação.
+- [x] Adicionar `og:image` (`1200×630`) em `index.html` e capturas reais no `README.md`.
+- [ ] (Opcional) Substituir ou complementar as capturas acima por 1–2 GIFs gravados em vídeo arrastando os sliders ao vivo.
