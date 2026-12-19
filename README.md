@@ -6,9 +6,9 @@ Um laboratório visual em português para você **entender** redes neurais antes
 
 ![Percepto — capa editorial](public/og-image.png)
 
-| Lição 1.1 — Perceptron (Modo aula) | Lição 4.5 — Laboratório de Atenção (Modo aula) |
+| Fundamentos: Perceptron → AND → XOR → MLP | Transformers & LLMs: Attention → Q/K/V → LoRA → RAG |
 | :---: | :---: |
-| ![Percepto — Lição 1.1 Perceptron](public/preview-perceptron.png) | ![Percepto — Lição 4.5 Transformer Lab](public/preview-transformer.png) |
+| ![Percepto — Fundamentos](public/demo-fundamentos.gif) | ![Percepto — Transformers e LLMs](public/demo-transformers-llms.gif) |
 
 ---
 
@@ -80,5 +80,4 @@ A lista completa da base técnica, didática, pedagógica e de design editorial 
 ## Checklist rápido pós-deploy
 
 - [x] Atualizar URL de produção (`https://percepto-dl.vercel.app/`).
-- [x] Adicionar `og:image` (`1200×630`) em `index.html` e capturas reais no `README.md`.
-- [ ] (Opcional) Substituir ou complementar as capturas acima por 1–2 GIFs gravados em vídeo arrastando os sliders ao vivo.
+- [x] Adicionar `og:image` (`1200×630`) em `index.html` e 2 GIFs animados no `README.md`.
