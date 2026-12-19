@@ -1,8 +1,11 @@
+export type AppView = 'home' | 'review' | 'interviews';
+
 export interface AppUrlState {
   lessonId: string | null;
   /** 0-indexed step inside the lesson */
   stepIndex: number;
   present: boolean;
+  view?: AppView;
 }
 
 export function parseUrlState(search: string): AppUrlState {
@@ -16,7 +19,11 @@ export function parseUrlState(search: string): AppUrlState {
 
   const present = params.get('present') === '1';
 
-  return { lessonId, stepIndex, present };
+  const rawView = params.get('view');
+  const view: AppView | undefined =
+    !lessonId && (rawView === 'review' || rawView === 'interviews') ? rawView : undefined;
+
+  return { lessonId, stepIndex, present, ...(view ? { view } : {}) };
 }
 
 export function buildUrlSearch(state: AppUrlState): string {
@@ -26,6 +33,8 @@ export function buildUrlSearch(state: AppUrlState): string {
     if (state.stepIndex > 0) {
       params.set('step', String(state.stepIndex + 1));
     }
+  } else if (state.view && state.view !== 'home') {
+    params.set('view', state.view);
   }
   if (state.present) {
     params.set('present', '1');

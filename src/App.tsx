@@ -1,12 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { getAllLessons, getLessonById } from './data/curriculum';
+import { GLOSSARY } from './data/glossary';
 import { useProgress } from './hooks/useProgress';
 import { Sidebar } from './components/layout/Sidebar';
 import { CommandPalette } from './components/layout/CommandPalette';
 import { RoadmapView } from './components/home/RoadmapView';
 import { LessonPlayer } from './components/lesson/LessonPlayer';
-import { readWindowUrlState, writeWindowUrlState } from './utils/urlState';
+import { AppView, readWindowUrlState, writeWindowUrlState } from './utils/urlState';
+import { getDueCardIds } from './utils/spacedRepetition';
+
+const SpacedReviewView = lazy(() =>
+  import('./components/study/SpacedReviewView').then((m) => ({ default: m.SpacedReviewView })),
+);
+const InterviewPrepView = lazy(() =>
+  import('./components/study/InterviewPrepView').then((m) => ({ default: m.InterviewPrepView })),
+);
 
 export function App() {
   const initialUrl = useMemo(() => {
@@ -16,10 +25,12 @@ export function App() {
       lessonId: exists ? parsed.lessonId : null,
       stepIndex: exists ? parsed.stepIndex : 0,
       present: parsed.present,
+      view: (!exists && parsed.view) ? parsed.view : ('home' as AppView),
     };
   }, []);
 
   const [activeLessonId, setActiveLessonId] = useState<string | null>(initialUrl.lessonId);
+  const [activeView, setActiveView] = useState<AppView>(initialUrl.view);
   const [stepIndex, setStepIndex] = useState<number>(initialUrl.stepIndex);
   const [presentationMode, setPresentationMode] = useState<boolean>(initialUrl.present);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -29,18 +40,29 @@ export function App() {
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeLessonId, stepIndex]);
+  }, [activeLessonId, activeView, stepIndex]);
 
   const {
     completedIds,
     completedMissionIds,
+    reviewMap,
     markCompleted,
     markMissionCompleted,
+    rateReviewCard,
     isCompleted,
     exportProgress,
     importProgress,
     resetProgress,
   } = useProgress();
+
+  const dueReviewCount = useMemo(
+    () =>
+      getDueCardIds(
+        GLOSSARY.map((g) => g.term),
+        reviewMap,
+      ).length,
+    [reviewMap],
+  );
 
   const allLessons = useMemo(() => getAllLessons(), []);
   const totalMissions = useMemo(
@@ -61,6 +83,7 @@ export function App() {
       const parsed = readWindowUrlState();
       const exists = parsed.lessonId ? Boolean(getLessonById(parsed.lessonId)) : false;
       setActiveLessonId(exists ? parsed.lessonId : null);
+      setActiveView(!exists && parsed.view ? parsed.view : 'home');
       setStepIndex(exists ? parsed.stepIndex : 0);
       setPresentationMode(parsed.present);
     };
@@ -81,6 +104,7 @@ export function App() {
 
   const handleSelectLesson = (id: string) => {
     setActiveLessonId(id);
+    setActiveView('home');
     setStepIndex(0);
     setMobileMenuOpen(false);
     writeWindowUrlState({ lessonId: id, stepIndex: 0, present: presentationMode }, 'push');
@@ -88,10 +112,20 @@ export function App() {
 
   const handleSelectHome = () => {
     setActiveLessonId(null);
+    setActiveView('home');
     setStepIndex(0);
     setPresentationMode(false);
     setMobileMenuOpen(false);
-    writeWindowUrlState({ lessonId: null, stepIndex: 0, present: false }, 'push');
+    writeWindowUrlState({ lessonId: null, stepIndex: 0, present: false, view: 'home' }, 'push');
+  };
+
+  const handleSelectView = (view: AppView) => {
+    setActiveLessonId(null);
+    setActiveView(view);
+    setStepIndex(0);
+    setPresentationMode(false);
+    setMobileMenuOpen(false);
+    writeWindowUrlState({ lessonId: null, stepIndex: 0, present: false, view }, 'push');
   };
 
   const handleStepChange = (nextStep: number) => {
@@ -119,10 +153,13 @@ export function App() {
         <div className="hidden md:flex">
           <Sidebar
             activeLessonId={activeLessonId}
+            activeView={activeView}
+            dueReviewCount={dueReviewCount}
             completedIds={completedIds}
             completedMissionCount={completedMissionIds.length}
             totalMissions={totalMissions}
             onSelectHome={handleSelectHome}
+            onSelectView={handleSelectView}
             onSelectLesson={handleSelectLesson}
             onOpenSearch={() => setSearchOpen(true)}
             onResetProgress={resetProgress}
@@ -139,10 +176,13 @@ export function App() {
           <div className="relative z-10 flex h-full">
             <Sidebar
               activeLessonId={activeLessonId}
+              activeView={activeView}
+              dueReviewCount={dueReviewCount}
               completedIds={completedIds}
               completedMissionCount={completedMissionIds.length}
               totalMissions={totalMissions}
               onSelectHome={handleSelectHome}
+              onSelectView={handleSelectView}
               onSelectLesson={handleSelectLesson}
               onOpenSearch={() => {
                 setMobileMenuOpen(false);
@@ -198,6 +238,30 @@ export function App() {
               onSelectLesson={handleSelectLesson}
               onBackToRoadmap={handleSelectHome}
             />
+          ) : activeView === 'review' ? (
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-4xl px-6 py-12 font-mono text-xs text-[#625E57]">
+                  Carregando revisão espaçada...
+                </div>
+              }
+            >
+              <SpacedReviewView
+                reviewMap={reviewMap}
+                onRateCard={rateReviewCard}
+                onSelectLesson={handleSelectLesson}
+              />
+            </Suspense>
+          ) : activeView === 'interviews' ? (
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-4xl px-6 py-12 font-mono text-xs text-[#625E57]">
+                  Carregando entrevistas técnicas...
+                </div>
+              }
+            >
+              <InterviewPrepView onSelectLesson={handleSelectLesson} />
+            </Suspense>
           ) : (
             <RoadmapView
               completedIds={completedIds}
