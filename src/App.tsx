@@ -1,0 +1,217 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Menu, Search, X } from 'lucide-react';
+import { getAllLessons, getLessonById } from './data/curriculum';
+import { useProgress } from './hooks/useProgress';
+import { Sidebar } from './components/layout/Sidebar';
+import { CommandPalette } from './components/layout/CommandPalette';
+import { RoadmapView } from './components/home/RoadmapView';
+import { LessonPlayer } from './components/lesson/LessonPlayer';
+import { readWindowUrlState, writeWindowUrlState } from './utils/urlState';
+
+export function App() {
+  const initialUrl = useMemo(() => {
+    const parsed = readWindowUrlState();
+    const exists = parsed.lessonId ? Boolean(getLessonById(parsed.lessonId)) : false;
+    return {
+      lessonId: exists ? parsed.lessonId : null,
+      stepIndex: exists ? parsed.stepIndex : 0,
+      present: parsed.present,
+    };
+  }, []);
+
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(initialUrl.lessonId);
+  const [stepIndex, setStepIndex] = useState<number>(initialUrl.stepIndex);
+  const [presentationMode, setPresentationMode] = useState<boolean>(initialUrl.present);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const {
+    completedIds,
+    completedMissionIds,
+    markCompleted,
+    markMissionCompleted,
+    isCompleted,
+    exportProgress,
+    importProgress,
+    resetProgress,
+  } = useProgress();
+
+  const allLessons = useMemo(() => getAllLessons(), []);
+  const totalMissions = useMemo(
+    () =>
+      allLessons.reduce(
+        (sum, lesson) => sum + lesson.steps.filter((s) => Boolean(s.mission)).length,
+        0,
+      ),
+    [allLessons],
+  );
+  const activeLesson = activeLessonId ? getLessonById(activeLessonId) ?? null : null;
+  const currentIdx = activeLesson ? allLessons.findIndex((l) => l.id === activeLesson.id) : -1;
+  const nextLesson =
+    currentIdx >= 0 && currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = readWindowUrlState();
+      const exists = parsed.lessonId ? Boolean(getLessonById(parsed.lessonId)) : false;
+      setActiveLessonId(exists ? parsed.lessonId : null);
+      setStepIndex(exists ? parsed.stepIndex : 0);
+      setPresentationMode(parsed.present);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const handleShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
+
+  const handleSelectLesson = (id: string) => {
+    setActiveLessonId(id);
+    setStepIndex(0);
+    setMobileMenuOpen(false);
+    writeWindowUrlState({ lessonId: id, stepIndex: 0, present: presentationMode }, 'push');
+  };
+
+  const handleSelectHome = () => {
+    setActiveLessonId(null);
+    setStepIndex(0);
+    setPresentationMode(false);
+    setMobileMenuOpen(false);
+    writeWindowUrlState({ lessonId: null, stepIndex: 0, present: false }, 'push');
+  };
+
+  const handleStepChange = (nextStep: number) => {
+    setStepIndex(nextStep);
+    writeWindowUrlState(
+      { lessonId: activeLessonId, stepIndex: nextStep, present: presentationMode },
+      'replace',
+    );
+  };
+
+  const handleTogglePresentation = () => {
+    setPresentationMode((prev) => {
+      const next = !prev;
+      writeWindowUrlState(
+        { lessonId: activeLessonId, stepIndex, present: next },
+        'replace',
+      );
+      return next;
+    });
+  };
+
+  return (
+    <div className="flex h-screen w-screen overflow-hidden bg-[#FBF9F5] text-[#1A1918]">
+      {!presentationMode && (
+        <div className="hidden md:flex">
+          <Sidebar
+            activeLessonId={activeLessonId}
+            completedIds={completedIds}
+            completedMissionCount={completedMissionIds.length}
+            totalMissions={totalMissions}
+            onSelectHome={handleSelectHome}
+            onSelectLesson={handleSelectLesson}
+            onOpenSearch={() => setSearchOpen(true)}
+            onResetProgress={resetProgress}
+          />
+        </div>
+      )}
+
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-[#1A1918]/25 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 flex h-full">
+            <Sidebar
+              activeLessonId={activeLessonId}
+              completedIds={completedIds}
+              completedMissionCount={completedMissionIds.length}
+              totalMissions={totalMissions}
+              onSelectHome={handleSelectHome}
+              onSelectLesson={handleSelectLesson}
+              onOpenSearch={() => {
+                setMobileMenuOpen(false);
+                setSearchOpen(true);
+              }}
+              onResetProgress={resetProgress}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {!presentationMode && (
+          <header className="flex items-center justify-between border-b border-[#E6E2DA] bg-[#FBF9F5] px-4 py-3 md:hidden">
+            <button
+              onClick={handleSelectHome}
+              className="font-display text-lg font-medium tracking-tight text-[#1A1918]"
+            >
+              Percepto
+            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setSearchOpen(true)}
+                className="p-1.5 text-[#625E57] hover:text-[#1A1918]"
+                aria-label="Buscar lição ou termo"
+              >
+                <Search className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="p-1.5 text-[#625E57] hover:text-[#1A1918]"
+                aria-label="Abrir menu"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </div>
+          </header>
+        )}
+
+        <main className="flex-1 overflow-y-auto bg-[#FBF9F5]">
+          {activeLesson ? (
+            <LessonPlayer
+              lesson={activeLesson}
+              nextLesson={nextLesson}
+              initialStepIndex={stepIndex}
+              isCompleted={isCompleted(activeLesson.id)}
+              completedMissionIds={completedMissionIds}
+              presentationMode={presentationMode}
+              onTogglePresentation={handleTogglePresentation}
+              onStepChange={handleStepChange}
+              onComplete={markCompleted}
+              onMissionComplete={markMissionCompleted}
+              onSelectLesson={handleSelectLesson}
+              onBackToRoadmap={handleSelectHome}
+            />
+          ) : (
+            <RoadmapView
+              completedIds={completedIds}
+              completedMissionCount={completedMissionIds.length}
+              totalMissions={totalMissions}
+              onSelectLesson={handleSelectLesson}
+              onExportProgress={exportProgress}
+              onImportProgress={importProgress}
+            />
+          )}
+        </main>
+      </div>
+
+      <CommandPalette
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSelectLesson={handleSelectLesson}
+      />
+    </div>
+  );
+}
+
+export default App;
