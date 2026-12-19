@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { INTERVIEW_QUESTIONS, InterviewLevel } from '../../data/interviewQuestions';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { getLocalizedInterviewQuestion } from '../../i18n/interviewQuestionsEn';
 
 interface InterviewPrepViewProps {
   onSelectLesson: (lessonId: string) => void;
 }
 
 export function InterviewPrepView({ onSelectLesson }: InterviewPrepViewProps) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [levelFilter, setLevelFilter] = useState<'all' | InterviewLevel>('all');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 
@@ -18,13 +19,13 @@ export function InterviewPrepView({ onSelectLesson }: InterviewPrepViewProps) {
     senior: t.interviewSenior,
   };
 
-  const filtered = useMemo(
-    () =>
+  const filtered = useMemo(() => {
+    const base =
       levelFilter === 'all'
         ? INTERVIEW_QUESTIONS
-        : INTERVIEW_QUESTIONS.filter((q) => q.level === levelFilter),
-    [levelFilter],
-  );
+        : INTERVIEW_QUESTIONS.filter((q) => q.level === levelFilter);
+    return base.map((q) => getLocalizedInterviewQuestion(q, locale));
+  }, [levelFilter, locale]);
 
   const toggle = (id: string) => {
     setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));

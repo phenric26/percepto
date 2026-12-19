@@ -8,6 +8,7 @@ import {
   ReviewRating,
 } from '../../utils/spacedRepetition';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { getLocalizedGlossaryEntry } from '../../i18n/glossaryEn';
 
 interface SpacedReviewViewProps {
   reviewMap: ReviewProgressMap;
@@ -20,19 +21,24 @@ export function SpacedReviewView({
   onRateCard,
   onSelectLesson,
 }: SpacedReviewViewProps) {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [revealed, setRevealed] = useState(false);
   const [reviewedInSession, setReviewedInSession] = useState(0);
 
   const allIds = useMemo(() => GLOSSARY.map((g) => g.term), []);
   const dueIds = useMemo(() => getDueCardIds(allIds, reviewMap), [allIds, reviewMap]);
 
-  const currentEntry = useMemo(() => {
+  const rawEntry = useMemo(() => {
     if (dueIds.length === 0) return null;
     return GLOSSARY.find((g) => g.term === dueIds[0]) ?? null;
   }, [dueIds]);
 
-  const currentState = currentEntry ? reviewMap[currentEntry.term] : undefined;
+  const currentEntry = useMemo(
+    () => (rawEntry ? getLocalizedGlossaryEntry(rawEntry, locale) : null),
+    [rawEntry, locale],
+  );
+
+  const currentState = rawEntry ? reviewMap[rawEntry.term] : undefined;
   const masteredCount = useMemo(
     () => Object.values(reviewMap).filter((s) => s.stage >= 2).length,
     [reviewMap],
@@ -55,8 +61,8 @@ export function SpacedReviewView({
   }, [currentEntry, revealed]);
 
   const handleRate = (rating: ReviewRating) => {
-    if (!currentEntry) return;
-    onRateCard(currentEntry.term, rating);
+    if (!rawEntry) return;
+    onRateCard(rawEntry.term, rating);
     setReviewedInSession((n) => n + 1);
     setRevealed(false);
   };
