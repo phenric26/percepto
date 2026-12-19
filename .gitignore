@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Local env & OS
+.env
+.env.*
+.DS_Store
+
+# Local evaluation notes
+avaliacao-*.md
