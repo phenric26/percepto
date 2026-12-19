@@ -267,7 +267,9 @@ export function App() {
               completedIds={completedIds}
               completedMissionCount={completedMissionIds.length}
               totalMissions={totalMissions}
+              dueReviewCount={dueReviewCount}
               onSelectLesson={handleSelectLesson}
+              onSelectView={handleSelectView}
               onExportProgress={exportProgress}
               onImportProgress={importProgress}
             />

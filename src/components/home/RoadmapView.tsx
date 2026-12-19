@@ -1,12 +1,15 @@
 import { useRef, useState } from 'react';
-import { Check, ChevronRight, Download, Lock, Upload } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Download, Lock, Upload } from 'lucide-react';
 import { CURRICULUM, getAllLessons } from '../../data/curriculum';
+import { AppView } from '../../utils/urlState';
 
 interface RoadmapViewProps {
   completedIds: string[];
   completedMissionCount: number;
   totalMissions: number;
+  dueReviewCount: number;
   onSelectLesson: (lessonId: string) => void;
+  onSelectView: (view: AppView) => void;
   onExportProgress: () => string;
   onImportProgress: (rawJson: string) => boolean;
 }
@@ -15,7 +18,9 @@ export function RoadmapView({
   completedIds,
   completedMissionCount,
   totalMissions,
+  dueReviewCount,
   onSelectLesson,
+  onSelectView,
   onExportProgress,
   onImportProgress,
 }: RoadmapViewProps) {
@@ -123,6 +128,80 @@ export function RoadmapView({
           </p>
         )}
       </header>
+
+      {/* Discreet Practice & Retention Strip */}
+      <section className="mb-16 grid gap-8 border-b border-[#E6E2DA] pb-12 sm:grid-cols-3">
+        <div className="space-y-2">
+          <div className="font-mono text-[11px] text-[#625E57]">Prática ao vivo</div>
+          <h2 className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
+            4 Desafios de Diagnóstico
+          </h2>
+          <p className="text-xs leading-[1.65] text-[#625E57]">
+            Cenários já quebrados para estabilizar nos controles: LR divergindo, overfitting,
+            geração caótica (T + Top-p) e chunking/cosseno no RAG.
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 font-mono text-[11px]">
+            <button
+              onClick={() => onSelectLesson('sandbox')}
+              className="border-b border-[#E6E2DA] pb-0.5 text-[#1A1918] hover:border-[#1A1918]"
+            >
+              LR & Overfit
+            </button>
+            <button
+              onClick={() => onSelectLesson('transformer-lab')}
+              className="border-b border-[#E6E2DA] pb-0.5 text-[#1A1918] hover:border-[#1A1918]"
+            >
+              T + Top-p
+            </button>
+            <button
+              onClick={() => onSelectLesson('rag-context')}
+              className="border-b border-[#E6E2DA] pb-0.5 text-[#1A1918] hover:border-[#1A1918]"
+            >
+              RAG
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="font-mono text-[11px] text-[#625E57]">
+            Curva de Ebbinghaus{' '}
+            {dueReviewCount > 0 && (
+              <span className="text-[#B84A27] tabular-nums">· {dueReviewCount} vencidos</span>
+            )}
+          </div>
+          <h2 className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
+            Revisão Espaçada
+          </h2>
+          <p className="text-xs leading-[1.65] text-[#625E57]">
+            43 flashcards conceituais com intervalos de 1 a 30 dias salvos localmente no navegador.
+          </p>
+          <button
+            onClick={() => onSelectView('review')}
+            className="inline-flex items-center gap-1.5 pt-1 font-mono text-[11px] text-[#1A1918] border-b border-[#E6E2DA] pb-0.5 hover:border-[#1A1918]"
+          >
+            Abrir revisão
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          <div className="font-mono text-[11px] text-[#625E57]">Júnior · Pleno · Sênior</div>
+          <h2 className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
+            15 Entrevistas Técnicas
+          </h2>
+          <p className="text-xs leading-[1.65] text-[#625E57]">
+            Perguntas reais de ML e Deep Learning com roteiro de resposta, armadilhas comuns e link
+            direto para a lição.
+          </p>
+          <button
+            onClick={() => onSelectView('interviews')}
+            className="inline-flex items-center gap-1.5 pt-1 font-mono text-[11px] text-[#1A1918] border-b border-[#E6E2DA] pb-0.5 hover:border-[#1A1918]"
+          >
+            Praticar entrevistas
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
+      </section>
 
       {/* Modules */}
       <div className="space-y-16">
