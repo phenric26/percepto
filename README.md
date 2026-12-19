@@ -2,7 +2,7 @@
 
 Um laboratório visual em português para você **entender** redes neurais antes de codá-las. Zero setup — manipule pesos, ativações, gradientes, convoluções, embeddings e atenção direto no navegador.
 
-> **Demo online:** `[link-do-deploy]`
+> **Demo online:** https://percepto-dl.vercel.app/
 >
 > **Prévia visual:** substitua esta linha por um GIF curto (5–8s) de um simulador em ação (ex.: Aquário/ReLU, Conv2D deslizando ou Self-Attention no Laboratório 4.5).
 
@@ -75,6 +75,6 @@ A lista completa da base técnica, didática, pedagógica e de design editorial 
 
 ## Checklist rápido pós-deploy
 
-- [ ] Atualizar `[link-do-deploy]` acima após publicar na Vercel, Netlify ou GitHub Pages.
+- [x] Atualizar URL de produção (`https://percepto-dl.vercel.app/`).
 - [ ] Adicionar `og:image` em `index.html` com uma captura 1200×630 da interface.
 - [ ] Inserir 1–2 GIFs curtos mostrando os simuladores em ação.
