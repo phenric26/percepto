@@ -224,8 +224,14 @@ export const GLOSSARY: GlossaryEntry[] = [
     lessonId: 'quantization',
   },
   {
-    term: 'RAG & Context Window',
-    summary: 'Busca trechos relevantes por similaridade de cosseno e injeta no prompt respeitando o limite de tokens.',
+    term: 'Context Window (Janela de Contexto)',
+    summary: 'Limite total de tokens (system + histórico + docs + resposta) que o LLM enxerga simultaneamente.',
+    shape: '≤ T_max tokens',
+    lessonId: 'context-window',
+  },
+  {
+    term: 'RAG (Retrieval-Augmented Generation)',
+    summary: 'Indexa chunks offline em um banco vetorial e recupera os Top-k trechos por cosseno para o prompt.',
     lessonId: 'rag-context',
   },
 ];

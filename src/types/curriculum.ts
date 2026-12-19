@@ -37,6 +37,7 @@ export type VisualizerType =
   | 'fine-tuning-sft'
   | 'lora'
   | 'quantization'
+  | 'context-window'
   | 'rag-context'
   | 'sandbox'
   | 'generalization';
@@ -102,6 +103,7 @@ export interface FiveBlockContent {
       | 'sft-walkthrough'
       | 'lora-walkthrough'
       | 'quantization-walkthrough'
+      | 'context-window-walkthrough'
       | 'rag-walkthrough';
     dictionary?: string[];
     calculations: string[];

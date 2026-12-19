@@ -1463,14 +1463,21 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
           type === 'kv-cache' ||
           type === 'lora' ||
           type === 'quantization' ||
-          type === 'rag-context') && (
+          type === 'context-window') && (
           <svg viewBox="0 0 680 150" className="mx-auto w-full max-w-[760px]">
             <defs>
               <marker id="arr-m5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
               </marker>
             </defs>
-            {(type === 'transfer-learning'
+            {(type === 'context-window'
+              ? [
+                  { x: 24, w: 136, top: 'System Prompt', bot: 'regras fixas', stroke: '#1A1918' },
+                  { x: 192, w: 136, top: 'Histórico', bot: 'turnos anteriores', stroke: '#625E57' },
+                  { x: 360, w: 140, top: 'Docs / Contexto', bot: 'texto colado', stroke: '#1D4ED8' },
+                  { x: 532, w: 124, top: 'Resposta', bot: 'soma ≤ T_max', stroke: '#B84A27' },
+                ]
+              : type === 'transfer-learning'
               ? [
                   { x: 24, w: 136, top: 'Imagem [3,224,224]', bot: 'novo domínio', stroke: '#1A1918' },
                   { x: 192, w: 136, top: 'Backbone', bot: 'congelado (ImageNet)', stroke: '#625E57' },
@@ -1557,6 +1564,67 @@ export function AnatomyDiagram({ type, caption }: AnatomyDiagramProps) {
                     strokeWidth="1.3"
                     markerEnd="url(#arr-m5)"
                   />
+                )}
+              </g>
+            ))}
+          </svg>
+        )}
+
+        {type === 'rag-context' && (
+          <svg viewBox="0 0 680 220" className="mx-auto w-full max-w-[760px]">
+            <defs>
+              <marker id="arr-rag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A1918" />
+              </marker>
+            </defs>
+
+            {/* Fase 1: Offline */}
+            <text x="24" y="20" className="fill-[#625E57] font-mono text-[10px] font-medium">
+              Fase 1 · Offline (preparação da base)
+            </text>
+            {[
+              { x: 24, w: 136, top: 'Documentos', bot: 'PDFs, manuais', stroke: '#625E57' },
+              { x: 192, w: 136, top: 'Chunking', bot: 'fatia em trechos', stroke: '#1A1918' },
+              { x: 360, w: 140, top: 'Embeddings', bot: 'trecho → vetor d', stroke: '#1D4ED8' },
+              { x: 532, w: 124, top: 'Banco Vetorial', bot: 'índice salvo', stroke: '#1D4ED8' },
+            ].map((b, i) => (
+              <g key={`off-${b.top}`}>
+                <rect x={b.x} y="30" width={b.w} height="58" rx="4" fill="#F3EFE8" stroke={b.stroke} strokeWidth="1.3" />
+                <text x={b.x + b.w / 2} y="54" textAnchor="middle" fill={b.stroke} className="font-mono text-[10px] font-medium">
+                  {b.top}
+                </text>
+                <text x={b.x + b.w / 2} y="73" textAnchor="middle" className="fill-[#1A1918] font-mono text-[9px]">
+                  {b.bot}
+                </text>
+                {i < 3 && (
+                  <line x1={b.x + b.w + 2} y1="59" x2={b.x + b.w + 28} y2="59" stroke="#1A1918" strokeWidth="1.2" markerEnd="url(#arr-rag)" />
+                )}
+              </g>
+            ))}
+
+            {/* Divider */}
+            <line x1="24" y1="108" x2="656" y2="108" stroke="#E6E2DA" strokeDasharray="4 4" />
+
+            {/* Fase 2: Online */}
+            <text x="24" y="128" className="fill-[#1D4ED8] font-mono text-[10px] font-medium">
+              Fase 2 · Online (hora da pergunta)
+            </text>
+            {[
+              { x: 24, w: 136, top: 'Pergunta → q', bot: 'mesmo embedding', stroke: '#1D4ED8' },
+              { x: 192, w: 136, top: 'Busca Cosseno', bot: 'cos(q, d) no banco', stroke: '#1D4ED8' },
+              { x: 360, w: 140, top: 'Top-k trechos', bot: 'cabe na janela', stroke: '#B84A27' },
+              { x: 532, w: 124, top: 'Prompt → LLM', bot: 'resposta com fonte', stroke: '#1A1918' },
+            ].map((b, i) => (
+              <g key={`on-${b.top}`}>
+                <rect x={b.x} y="138" width={b.w} height="58" rx="4" fill="#F3EFE8" stroke={b.stroke} strokeWidth="1.3" />
+                <text x={b.x + b.w / 2} y="162" textAnchor="middle" fill={b.stroke} className="font-mono text-[10px] font-medium">
+                  {b.top}
+                </text>
+                <text x={b.x + b.w / 2} y="181" textAnchor="middle" className="fill-[#1A1918] font-mono text-[9px]">
+                  {b.bot}
+                </text>
+                {i < 3 && (
+                  <line x1={b.x + b.w + 2} y1="167" x2={b.x + b.w + 28} y2="167" stroke="#1A1918" strokeWidth="1.2" markerEnd="url(#arr-rag)" />
                 )}
               </g>
             ))}
