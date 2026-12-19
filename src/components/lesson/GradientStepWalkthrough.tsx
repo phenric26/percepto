@@ -116,7 +116,7 @@ export function GradientStepWalkthrough() {
 
       {/* Focused Curve SVG */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto w-full max-w-[520px]">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-[520px]">
           <defs>
             <marker id="gd-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />

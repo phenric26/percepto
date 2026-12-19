@@ -177,7 +177,7 @@ export function OptimizersStepWalkthrough() {
 
       {/* Focused Visual Stage */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 490 165" className="mx-auto w-full max-w-[490px]">
+        <svg viewBox="0 0 490 165" className="w-full max-w-[490px]">
           {/* Contour ellipses */}
           <ellipse cx="434" cy="86" rx="345" ry="56" fill="none" stroke="#E6E2DA" strokeWidth="1.2" />
           <ellipse cx="434" cy="86" rx="230" ry="38" fill="none" stroke="#D3DAE5" strokeWidth="1.2" />

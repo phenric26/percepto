@@ -38,7 +38,7 @@ export function Embedding3DAnatomy({ caption }: Embedding3DAnatomyProps) {
       </div>
 
       <div className="overflow-x-auto py-3">
-        <svg viewBox="0 0 600 222" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 222" className="w-full max-w-[600px]">
           <text x="68" y="20" textAnchor="middle" className="fill-[#B84A27] font-mono text-[9.5px] font-semibold">
             one-hot (ID {selectedIdx})
           </text>

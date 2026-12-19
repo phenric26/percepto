@@ -171,7 +171,7 @@ export function AttentionContextWalkthrough() {
 
       {/* Focused SVG visualizing tokens & arcs */}
       <div className="overflow-x-auto space-y-2 py-1">
-        <svg viewBox="0 0 600 185" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 185" className="w-full max-w-[600px]">
           {preset.tokens.map((tok, i) => {
             const cx = 64 + i * 118;
             const bankX = 64 + focusIdx * 118;

@@ -171,7 +171,7 @@ export function CNNArchitectureWalkthrough() {
 
       {/* 3D CS231n-style Volume Prism Pipeline */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 600 185" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 185" className="w-full max-w-[600px]">
           <text x="300" y="20" textAnchor="middle" className="fill-[#625E57] font-mono text-[9.5px] font-semibold">
             Altura = resolução espacial (H × W)   ·   Espessura = profundidade de canais (C)
           </text>

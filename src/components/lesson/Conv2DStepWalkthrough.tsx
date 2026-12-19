@@ -160,7 +160,7 @@ export function Conv2DStepWalkthrough() {
 
       {/* Isometric 3D Sliding Kernel Stage */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 600 228" className="mx-auto w-full max-w-[600px]">
+        <svg viewBox="0 0 600 228" className="w-full max-w-[600px]">
           <text x="148" y="22" textAnchor="middle" className="fill-[#1A1918] font-mono text-[10px] font-semibold">
             Laje de Entrada 5×5 + Kernel 3×3 flutuando
           </text>

@@ -99,7 +99,7 @@ export function PerceptronStepWalkthrough() {
 
       {/* Focused SVG directly on the paper background */}
       <div className="overflow-x-auto py-4">
-        <svg viewBox="0 0 640 165" className="mx-auto w-full max-w-[740px]">
+        <svg viewBox="0 0 640 165" className="w-full max-w-[740px]">
           {/* Weight lines */}
           <line
             x1="76"

@@ -140,7 +140,7 @@ export function ReceptiveFieldWalkthrough() {
 
       {/* 3D Stacked Frustum SVG + Parameter Comparison */}
       <div className="grid gap-4 space-y-3 py-1 lg:grid-cols-[1fr_200px] lg:items-center">
-        <svg viewBox="0 0 430 232" className="mx-auto w-full max-w-[430px]">
+        <svg viewBox="0 0 430 232" className="w-full max-w-[430px]">
           {/* Draw 3D stacked layers bottom-up: 0 = input (7x7), 1..depthLayers */}
           {Array.from({ length: topLayerIdx + 1 }).map((_, layerIdx) => {
             const isInput = layerIdx === 0;

@@ -207,7 +207,7 @@ export function DebuggingStepWalkthrough() {
       </div>
 
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox="0 0 480 155" className="mx-auto w-full max-w-[480px]">
+        <svg viewBox="0 0 480 155" className="w-full max-w-[480px]">
           <line x1="36" y1="132" x2="454" y2="132" stroke="#C9C3B8" strokeWidth="1.2" />
           <line x1="36" y1="20" x2="36" y2="132" stroke="#C9C3B8" strokeWidth="1.2" />
           <text x="24" y="28" textAnchor="end" className="fill-[#625E57] font-mono text-[9px]">Loss</text>

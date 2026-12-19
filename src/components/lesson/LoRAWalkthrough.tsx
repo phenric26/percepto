@@ -49,7 +49,7 @@ export function LoRAWalkthrough() {
 
       {/* Proportional matrix diagram directly on paper */}
       <div className="overflow-x-auto py-3">
-        <svg viewBox="0 0 660 175" className="mx-auto w-full max-w-[720px]">
+        <svg viewBox="0 0 660 175" className="w-full max-w-[720px]">
           {/* Frozen W */}
           <rect x="28" y="28" width="136" height="120" rx="3" fill="#F3EFE8" stroke="#C9C3B8" strokeWidth="1.4" />
           <text x="96" y="78" textAnchor="middle" className="fill-[#625E57] font-mono text-xs font-medium">

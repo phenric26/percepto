@@ -174,7 +174,7 @@ export function PoolingFlattenSoftmaxWalkthrough() {
               </div>
             )}
 
-            <svg viewBox="0 0 600 205" className="mx-auto w-full max-w-[520px]">
+            <svg viewBox="0 0 600 205" className="w-full max-w-[520px]">
             <text x="300" y="22" textAnchor="middle" className="fill-[#1A1918] font-mono text-[10px] font-semibold">
               {flattened
                 ? 'Vetor 1D após Flatten: [4, 5, 3, 6] (pronto para a camada Linear)'
@@ -237,7 +237,7 @@ export function PoolingFlattenSoftmaxWalkthrough() {
           </svg>
           </div>
         ) : (
-          <svg viewBox="0 0 600 205" className="mx-auto w-full max-w-[600px]">
+          <svg viewBox="0 0 600 205" className="w-full max-w-[600px]">
             <text x="300" y="22" textAnchor="middle" className="fill-[#1A1918] font-mono text-[10px] font-semibold">
               {stage === 2 ? 'Notas brutas (Logits) antes do Softmax' : 'Colunas 3D de probabilidade após Softmax (soma = 100%)'}
             </text>

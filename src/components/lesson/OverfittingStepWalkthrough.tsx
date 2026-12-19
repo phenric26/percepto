@@ -166,7 +166,7 @@ export function OverfittingStepWalkthrough() {
 
       {/* Focused SVG chart */}
       <div className="overflow-x-auto space-y-3 py-1">
-        <svg viewBox={`0 0 ${w} ${h}`} className="mx-auto w-full max-w-[520px]">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-[520px]">
           {/* Axes */}
           <line x1={padX} y1={h - padY} x2={w - padX} y2={h - padY} stroke="#C9C3B8" strokeWidth="1.2" />
           <line x1={padX} y1={padY} x2={padX} y2={h - padY} stroke="#C9C3B8" strokeWidth="1.2" />
