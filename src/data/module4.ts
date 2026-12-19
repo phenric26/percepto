@@ -280,12 +280,86 @@ export const MODULE_4_LESSONS: Lesson[] = [
   },
 
   // =========================================================================
-  // 4.5 — Laboratório Ao Vivo: Self-Attention & Máscara Causal (Fechamento Vol. I)
+  // 4.5 — Encoder, Decoder e Encoder-Decoder
+  // =========================================================================
+  {
+    id: 'encoder-decoder',
+    moduleId: 'module-4',
+    number: '4.5',
+    title: 'Encoder, Decoder e Encoder-Decoder',
+    subtitle: 'A diferença real entre BERT (entender), GPT/Llama (gerar) e T5/Whisper (traduzir).',
+    duration: '7 min',
+    visualizer: 'transformer-block',
+    pytorchCode: [
+      '# 1. Encoder-only (BERT / Embeddings): atenção bidirecional (sem máscara)',
+      'enc_out = encoder_layer(x_src)                       # [B, T_src, d]',
+      '',
+      '# 2. Decoder-only (GPT / Llama): máscara causal triangular (-inf no futuro)',
+      'causal_mask = torch.triu(torch.ones(T, T) * float("-inf"), diagonal=1)',
+      'dec_out = decoder_layer(x_tgt, attn_mask=causal_mask) # [B, T, d]',
+      '',
+      '# 3. Encoder-Decoder (T5 / Whisper): Decoder consulta Encoder via Cross-Attention',
+      '# Q vem do Decoder; K e V vêm de enc_out (memória do Encoder)',
+      'out = decoder_with_cross_attn(x_tgt, memory=enc_out, tgt_mask=causal_mask)',
+    ],
+    steps: [
+      {
+        id: 'enc-dec-1',
+        title: 'Três jeitos de empilhar o mesmo Bloco Transformer',
+        body: '',
+        hideVisualizer: true,
+        blocks: {
+          context: [
+            'Na Lição 4.4 vimos a anatomia de um Bloco Transformer completo (Atenção + Residual + LayerNorm + FFN). Mas uma dúvida aparece imediatamente: se BERT, GPT, Llama e T5 usam o mesmo bloco, por que um serve para buscar documentos no RAG, outro para conversar e outro para traduzir?',
+            'A resposta está em como ligamos a atenção entre os tokens. Mudar uma única regra — se um token pode ou não olhar para o futuro, e se existe uma segunda camada de Cross-Attention — dá origem às três grandes famílias de Transformers: Encoder-only, Decoder-only e Encoder-Decoder.',
+          ],
+          anatomyType: 'transformer-block',
+          anatomyCaption:
+            'O mesmo bloco de atenção assume três papéis distintos dependendo da máscara de visibilidade: bidirecional (Encoder), causal triangular (Decoder) ou consulta cruzada de entrada para saída (Cross-Attention).',
+          equation: 'Encoder: Self-Attn (livre)  |  Decoder: Self-Attn (causal -∞)  |  Cross-Attn: Q_dec · K_encᵀ',
+          theory: [
+            'Passo 1 — Encoder-only (ex.: BERT, modelos de Embedding do RAG): empilha blocos Transformer SEM máscara causal. Cada palavra enxerga a frase inteira para trás e para frente ao mesmo tempo. Isso produz representações ricas de significado (ótimas para classificação e busca semântica), mas não serve bem para gerar texto livre token a token.',
+            'Passo 2 — Decoder-only (ex.: GPT-4, Llama, Claude, Gemini): empilha blocos Transformer COM máscara causal triangular (-∞ acima da diagonal). Cada token só enxerga o passado e a si mesmo. Como o modelo aprende a prever sempre o próximo token, basta alimentá-lo com um prompt e gerar autoregressivamente. Hoje é a arquitetura dominante em LLMs.',
+            'Passo 3 — Encoder-Decoder (ex.: Transformer original de 2017, T5, Whisper): combina os dois mundos. Primeiro o Encoder lê toda a entrada (ex.: frase em português ou áudio) de forma bidirecional e gera uma memória [B, T_src, d]. Depois o Decoder gera a saída (ex.: tradução em inglês) com máscara causal, usando uma camada extra de Cross-Attention onde Q vem do Decoder e K, V vêm da saída do Encoder.',
+            'Resumo prático de escolha:\n• Precisa transformar texto em vetor para busca/RAG ou classificar? Use Encoder-only (Embeddings).\n• Precisa gerar texto, código ou conversar? Use Decoder-only (LLMs modernos).\n• Precisa mapear uma entrada fechada para outra modalidade/língua (áudio → texto no Whisper)? Encoder-Decoder brilha.',
+          ],
+          guidedExample: {
+            title: 'Compare as 3 arquiteturas e suas matrizes de atenção ao vivo',
+            intro:
+              'Navegue pelas 3 abas abaixo para inspecionar quem pode olhar para quem na matriz de atenção, o fluxo de shapes e um exemplo concreto de cada família:',
+            interactiveDemo: 'encoder-decoder-walkthrough',
+            dictionary: [
+              'Encoder = lê a entrada inteira de forma bidirecional (sem máscara causal)',
+              'Decoder = gera a saída token a token usando máscara causal (-∞ no futuro)',
+              'Cross-Attention = ponte onde o Decoder faz perguntas (Q) sobre a memória (K, V) produzida pelo Encoder',
+            ],
+            calculations: [],
+          },
+        },
+        prediction: {
+          question:
+            'No Cross-Attention de uma arquitetura Encoder-Decoder (como tradução PT → EN), de onde vêm as matrizes Q, K e V?',
+          options: [
+            'Q vem do Decoder (palavra sendo gerada) e K, V vêm da saída do Encoder (frase original)',
+            'Q, K e V vêm todas apenas do Encoder',
+            'Q vem do Encoder e K, V vêm do Decoder',
+          ],
+          correctIndex: 0,
+          explanation:
+            'O Decoder gera a "pergunta" (Query) sobre o que precisa traduzir agora, e consulta as "chaves e valores" (Keys e Values) da frase original já processada pelo Encoder.',
+        },
+        codeHighlight: [2, 5, 6, 10],
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 4.6 — Laboratório Ao Vivo: Self-Attention & Máscara Causal (Fechamento Vol. I)
   // =========================================================================
   {
     id: 'transformer-lab',
     moduleId: 'module-4',
-    number: '4.5',
+    number: '4.6',
     title: 'Laboratório: Self-Attention & Máscara Causal',
     subtitle: 'Inspecione arcos de atenção, temperatura e máscaras ao vivo — fechando o Vol. I.',
     duration: '6 min',

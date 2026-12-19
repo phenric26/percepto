@@ -131,6 +131,11 @@ const DEMO_MAP: Record<DemoKey, ComponentType> = {
       default: m.TransformerBlockWalkthrough,
     })),
   ),
+  'encoder-decoder-walkthrough': lazy(() =>
+    import('./EncoderDecoderWalkthrough').then((m) => ({
+      default: m.EncoderDecoderWalkthrough,
+    })),
+  ),
   'sampling-walkthrough': lazy(() =>
     import('./SamplingWalkthrough').then((m) => ({ default: m.SamplingWalkthrough })),
   ),
