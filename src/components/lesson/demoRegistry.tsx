@@ -29,6 +29,9 @@ const LazyConvControl3DCard = lazy(() =>
 const LazyCosineVsEuclideanCard = lazy(() =>
   import('./CosineVsEuclideanCard').then((m) => ({ default: m.CosineVsEuclideanCard })),
 );
+const LazyEncoderDecoder3DCard = lazy(() =>
+  import('./EncoderDecoder3DCard').then((m) => ({ default: m.EncoderDecoder3DCard })),
+);
 
 const DEMO_MAP: Record<DemoKey, ComponentType> = {
   'perceptron-walkthrough': lazy(() =>
@@ -269,6 +272,13 @@ export function renderLazyVisual3D(value: string) {
     return (
       <Suspense fallback={<StageFallback />}>
         <LazyCosineVsEuclideanCard />
+      </Suspense>
+    );
+  }
+  if (value === 'encoder-only' || value === 'decoder-only' || value === 'encoder-decoder') {
+    return (
+      <Suspense fallback={<StageFallback />}>
+        <LazyEncoderDecoder3DCard mode={value} />
       </Suspense>
     );
   }
