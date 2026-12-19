@@ -99,6 +99,7 @@ export interface FiveBlockContent {
       | 'qkv-walkthrough'
       | 'multi-head-walkthrough'
       | 'transformer-block-walkthrough'
+      | 'encoder-decoder-walkthrough'
       | 'sampling-walkthrough'
       | 'kv-cache-walkthrough'
       | 'sft-walkthrough'
