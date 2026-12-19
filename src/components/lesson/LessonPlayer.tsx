@@ -15,6 +15,8 @@ import {
   renderLazyVisual3D,
   renderLazyVisualizer,
 } from './demoRegistry';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { getLessonText } from '../../i18n/curriculumMetaEn';
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -45,6 +47,8 @@ export function LessonPlayer({
   onSelectLesson,
   onBackToRoadmap,
 }: LessonPlayerProps) {
+  const { locale, t } = useLanguage();
+  const lessonText = getLessonText(lesson, locale);
   const clampStep = (idx: number) => Math.max(0, Math.min(lesson.steps.length - 1, idx));
   const [stepIndex, setStepIndex] = useState(() => clampStep(initialStepIndex));
   const [linkCopied, setLinkCopied] = useState(false);
@@ -135,7 +139,7 @@ export function LessonPlayer({
               ) : (
                 <>
                   <Link2 className="h-3.5 w-3.5" />
-                  Copiar link
+                  {t.copyLink}
                 </>
               )}
             </button>
@@ -151,12 +155,12 @@ export function LessonPlayer({
               {presentationMode ? (
                 <>
                   <Minimize2 className="h-3.5 w-3.5" />
-                  Sair do modo aula
+                  {t.exitPresentMode}
                 </>
               ) : (
                 <>
                   <Maximize2 className="h-3.5 w-3.5" />
-                  Modo aula
+                  {t.presentMode}
                 </>
               )}
             </button>
@@ -168,15 +172,21 @@ export function LessonPlayer({
             presentationMode ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-[42px]'
           }`}
         >
-          {lesson.title}
+          {lessonText.title}
         </h1>
         <p
           className={`max-w-[65ch] text-[#625E57] ${
             presentationMode ? 'text-lg leading-relaxed' : 'text-[17px] leading-[1.6]'
           }`}
         >
-          {lesson.subtitle}
+          {lessonText.subtitle}
         </p>
+
+        {locale === 'en' && t.lessonEnNotice && (
+          <p className="mt-4 max-w-[65ch] border-l-2 border-[#E6E2DA] py-0.5 pl-3 font-mono text-[11px] leading-relaxed text-[#625E57]">
+            {t.lessonEnNotice}
+          </p>
+        )}
 
         {/* Stepper progress */}
         {lesson.steps.length > 1 && (
@@ -574,7 +584,7 @@ export function LessonPlayer({
           className="inline-flex items-center gap-2 border-b border-transparent pb-0.5 text-sm text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918] disabled:opacity-35"
         >
           <ArrowLeft className="h-4 w-4" />
-          Passo anterior
+          {t.prevStep}
         </button>
 
         {!isLast ? (
@@ -582,7 +592,7 @@ export function LessonPlayer({
             onClick={() => goToStep(stepIndex + 1)}
             className="inline-flex items-center gap-2 bg-[#1A1918] px-5 py-2.5 text-sm font-medium text-[#FBF9F5] transition-opacity hover:opacity-85"
           >
-            Próximo passo
+            {t.nextStep}
             <ArrowRight className="h-4 w-4" />
           </button>
         ) : (
@@ -590,7 +600,7 @@ export function LessonPlayer({
             onClick={handleFinish}
             className="inline-flex items-center gap-2 bg-[#1A1918] px-5 py-2.5 text-sm font-medium text-[#FBF9F5] transition-opacity hover:opacity-85"
           >
-            {nextLesson ? `Próxima lição (${nextLesson.number})` : 'Concluir trilha'}
+            {nextLesson ? `${t.nextLesson} (${nextLesson.number})` : t.finishTrack}
             <ArrowRight className="h-4 w-4" />
           </button>
         )}
