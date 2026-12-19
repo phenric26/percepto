@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LAB_PRESETS, scaledDotProductAttention, softmaxRow } from '../../engine/transformer';
+import { LAB_PRESETS, scaledDotProductAttention } from '../../engine/transformer';
+import { computeSamplingDistribution } from '../../engine/llm';
 
 interface TransformerLabVisualizerProps {
   onMissionComplete?: (missionId: string) => void;
@@ -46,6 +47,8 @@ export function TransformerLabVisualizer({ onMissionComplete }: TransformerLabVi
   const [causal, setCausal] = useState(false);
   const [temperature, setTemperature] = useState(1.0);
   const [topK, setTopK] = useState<number>(5);
+  const [topP, setTopP] = useState<number>(1.0);
+  const [samplingDiagActive, setSamplingDiagActive] = useState(false);
   const [activeTokenIdx, setActiveTokenIdx] = useState<number>(1);
 
   const preset = LAB_PRESETS[presetIdx];
@@ -73,19 +76,39 @@ export function TransformerLabVisualizer({ onMissionComplete }: TransformerLabVi
     }
   }, [onMissionComplete, preset.id, causal, safeTokenIdx]);
 
-  // Next-token logits -> Top-k mask -> Softmax(T)
+  // Next-token logits -> Top-k + Top-p (Nucleus) -> Softmax(T)
   const nextTokenData = NEXT_TOKEN_LOGITS[preset.id] ?? NEXT_TOKEN_LOGITS['gato-preto'];
   const sampledTokens = useMemo(() => {
-    const maskedLogits = nextTokenData.candidates.map((c, idx) =>
-      idx < topK ? c.logit : -Infinity,
-    );
-    const probs = softmaxRow(maskedLogits, temperature);
-    return nextTokenData.candidates.map((c, idx) => ({
-      ...c,
-      kept: idx < topK,
-      prob: probs[idx],
+    const dist = computeSamplingDistribution(nextTokenData.candidates, {
+      temperature,
+      topK,
+      topP,
+    });
+    return dist.map((d) => ({
+      token: d.token,
+      logit: d.logit,
+      kept: d.keptByTopK && d.keptByTopP,
+      prob: d.finalProb,
     }));
-  }, [nextTokenData, topK, temperature]);
+  }, [nextTokenData, topK, topP, temperature]);
+
+  const keptCount = sampledTokens.filter((t) => t.kept).length;
+  const top1Prob = sampledTokens[0]?.prob ?? 0;
+  const samplingDiagSolved =
+    samplingDiagActive && keptCount >= 2 && keptCount <= 3 && top1Prob >= 0.45 && top1Prob <= 0.85;
+
+  useEffect(() => {
+    if (samplingDiagSolved) {
+      onMissionComplete?.('mission-diag-sampling');
+    }
+  }, [samplingDiagSolved, onMissionComplete]);
+
+  const loadBrokenSamplingPreset = () => {
+    setTemperature(2.3);
+    setTopK(5);
+    setTopP(1.0);
+    setSamplingDiagActive(true);
+  };
 
   const rowWeights = attn.weights[safeTokenIdx];
   const tokenCount = preset.tokens.length;
@@ -391,11 +414,21 @@ export function TransformerLabVisualizer({ onMissionComplete }: TransformerLabVi
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <h4 className="font-display text-lg font-medium text-[#1A1918]">
-              Próximo token: logits → Top-k → Softmax
+              Próximo token: logits → Top-k / Top-p → Softmax
             </h4>
             <p className="mt-0.5 font-mono text-xs text-[#625E57]">{nextTokenData.prompt}</p>
           </div>
-          <div className="flex items-center gap-3 font-mono text-[11px]">
+          <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+            <button
+              onClick={loadBrokenSamplingPreset}
+              className={`border-b-2 pb-0.5 transition-colors ${
+                samplingDiagActive
+                  ? 'border-[#B84A27] font-medium text-[#B84A27]'
+                  : 'border-transparent text-[#625E57] hover:text-[#1A1918]'
+              }`}
+            >
+              Cenário quebrado: geração caótica
+            </button>
             <span className="text-[#625E57]">Top-k</span>
             {[1, 2, 3, 5].map((k) => (
               <button
@@ -412,6 +445,49 @@ export function TransformerLabVisualizer({ onMissionComplete }: TransformerLabVi
             ))}
           </div>
         </div>
+
+        <div className="max-w-[65ch]">
+          <label className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#625E57]">
+              <span>Top-p (Nucleus Sampling)</span>
+              <span className="font-medium text-[#1A1918] tabular-nums">
+                {topP.toFixed(2)} ({keptCount}/{sampledTokens.length} candidatos ativos)
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0.2"
+              max="1.0"
+              step="0.05"
+              value={topP}
+              onChange={(e) => setTopP(parseFloat(e.target.value))}
+              className="w-full"
+            />
+          </label>
+        </div>
+
+        {samplingDiagActive && (
+          <div
+            className={`max-w-[65ch] border-l-2 py-1 pl-3 text-xs leading-relaxed ${
+              samplingDiagSolved
+                ? 'border-[#1D4ED8] text-[#1D4ED8]'
+                : 'border-[#B84A27] text-[#1A1918]'
+            }`}
+          >
+            {samplingDiagSolved ? (
+              <span className="font-medium">
+                Diagnóstico resolvido: {keptCount} candidatos ativos com topo em{' '}
+                {(top1Prob * 100).toFixed(1)}% (coerente sem colapsar para determinístico).
+              </span>
+            ) : (
+              <span>
+                <strong>Quebrado (T = {temperature.toFixed(2)}, Top-p = {topP.toFixed(2)}):</strong>{' '}
+                a cauda inteira está competindo no sorteio. Calibre Temperatura e Top-p até manter
+                apenas 2 ou 3 candidatos ativos com o topo entre 45% e 85%.
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="max-w-[65ch] space-y-2.5">
           {sampledTokens.map((t) => (

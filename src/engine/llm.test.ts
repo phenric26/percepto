@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chunkDocument,
   computeSamplingDistribution,
   estimateFullFineTuneVRAM,
   estimateKVCache,
   estimateLoRAParams,
+  isChunkingContextIntact,
   quantizeWeights,
+  RAG_CHUNKING_DOC,
   RAG_QUERIES,
   retrieveRAGChunks,
   SAMPLING_CANDIDATES,
@@ -73,5 +76,25 @@ describe('llm engine', () => {
     expect(vram.inferenceFP16GB).toBe(16);
     expect(vram.totalGB).toBe(128);
     expect(vram.optimizerStatesGB).toBe(96);
+  });
+
+  it('demonstrates cosine similarity trap ranking negation/lookalike chunk #1', () => {
+    const trapQuery = RAG_QUERIES.find((q) => q.id === 'q-armadilha');
+    expect(trapQuery).toBeDefined();
+    const { ranked } = retrieveRAGChunks(trapQuery!.vec, 2, 120);
+    expect(ranked[0].id).toBe('c6');
+    expect(trapQuery!.trapChunkId).toBe('c6');
+  });
+
+  it('detects broken chunking splitting main rule from exception and fixes with larger chunk/overlap', () => {
+    const broken = chunkDocument(RAG_CHUNKING_DOC, 12, 0);
+    expect(broken.length).toBeGreaterThan(1);
+    expect(isChunkingContextIntact(broken)).toBe(false);
+
+    const fixedByOverlap = chunkDocument(RAG_CHUNKING_DOC, 20, 10);
+    expect(isChunkingContextIntact(fixedByOverlap)).toBe(true);
+
+    const fixedBySize = chunkDocument(RAG_CHUNKING_DOC, 28, 0);
+    expect(isChunkingContextIntact(fixedBySize)).toBe(true);
   });
 });

@@ -94,6 +94,7 @@ export function SandboxVisualizer({ preset, onMissionComplete }: SandboxVisualiz
     null
   );
   const [copiedLink, setCopiedLink] = useState(false);
+  const [activeDiag, setActiveDiag] = useState<'none' | 'lr' | 'overfit'>('none');
 
   const [split, setSplit] = useState(() =>
     generateDatasetSplit(
@@ -292,6 +293,54 @@ export function SandboxVisualizer({ preset, onMissionComplete }: SandboxVisualiz
     metrics.testLoss - metrics.trainLoss > 0.14 &&
     metrics.testLoss > Math.min(...testHistory) * 1.1;
 
+  const diagLrSolved =
+    activeDiag === 'lr' && epoch >= 15 && lr <= 0.15 && metrics.testLoss < 0.25;
+  const diagOverfitSolved =
+    activeDiag === 'overfit' &&
+    epoch >= 15 &&
+    metrics.testLoss - metrics.trainLoss < 0.12 &&
+    metrics.testAcc >= 0.75;
+
+  useEffect(() => {
+    if (diagLrSolved) onMissionComplete?.('mission-diag-lr');
+  }, [diagLrSolved, onMissionComplete]);
+
+  useEffect(() => {
+    if (diagOverfitSolved) onMissionComplete?.('mission-diag-overfit');
+  }, [diagOverfitSolved, onMissionComplete]);
+
+  const loadBrokenLrPreset = () => {
+    const nextSplit = generateDatasetSplit('circles', 0.05, 0.7, 42);
+    setDataset('circles');
+    setFeatures(DEFAULT_FEATURES);
+    setHiddenLayers([4, 3]);
+    setActivation('tanh');
+    setLr(0.5);
+    setNoise(0.05);
+    setTrainRatio(0.7);
+    setRegularization('none');
+    setRegRate(0.01);
+    setSplit(nextSplit);
+    setActiveDiag('lr');
+    rebuildTrainer(DEFAULT_FEATURES, [4, 3], 'tanh', 'none', 0.01, nextSplit.train, nextSplit.test);
+  };
+
+  const loadBrokenOverfitPreset = () => {
+    const nextSplit = generateDatasetSplit('circles', 0.35, 0.5, 42);
+    setDataset('circles');
+    setFeatures(DEFAULT_FEATURES);
+    setHiddenLayers([6, 6]);
+    setActivation('tanh');
+    setLr(0.08);
+    setNoise(0.35);
+    setTrainRatio(0.5);
+    setRegularization('none');
+    setRegRate(0.0);
+    setSplit(nextSplit);
+    setActiveDiag('overfit');
+    rebuildTrainer(DEFAULT_FEATURES, [6, 6], 'tanh', 'none', 0.0, nextSplit.train, nextSplit.test);
+  };
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
       {/* Top Playback & Controls Toolbar */}
@@ -354,6 +403,89 @@ export function SandboxVisualizer({ preset, onMissionComplete }: SandboxVisualiz
             )}
           </button>
         </div>
+      </div>
+
+      {/* Diagnostic Challenges Strip */}
+      <div className="space-y-2 border-b border-[#E6E2DA] pb-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="font-mono text-[11px] text-[#625E57]">Desafios de diagnóstico:</span>
+          <button
+            onClick={loadBrokenLrPreset}
+            className={`border-b-2 pb-0.5 transition-colors ${
+              activeDiag === 'lr'
+                ? 'border-[#B84A27] font-medium text-[#B84A27]'
+                : 'border-transparent text-[#625E57] hover:text-[#1A1918]'
+            }`}
+          >
+            Cenário quebrado: LR divergindo
+          </button>
+          <button
+            onClick={loadBrokenOverfitPreset}
+            className={`border-b-2 pb-0.5 transition-colors ${
+              activeDiag === 'overfit'
+                ? 'border-[#B84A27] font-medium text-[#B84A27]'
+                : 'border-transparent text-[#625E57] hover:text-[#1A1918]'
+            }`}
+          >
+            Cenário quebrado: Overfitting severo
+          </button>
+          {activeDiag !== 'none' && (
+            <button
+              onClick={() => setActiveDiag('none')}
+              className="ml-auto font-mono text-[11px] text-[#625E57] hover:text-[#1A1918]"
+            >
+              Fechar desafio
+            </button>
+          )}
+        </div>
+
+        {activeDiag === 'lr' && (
+          <div
+            className={`border-l-2 py-1 pl-3 text-xs leading-relaxed ${
+              diagLrSolved
+                ? 'border-[#1D4ED8] text-[#1D4ED8]'
+                : 'border-[#B84A27] text-[#1A1918]'
+            }`}
+          >
+            {diagLrSolved ? (
+              <span className="font-medium">
+                Diagnóstico resolvido: com LR = {lr.toFixed(3)}, a Loss de teste estabilizou em{' '}
+                {metrics.testLoss.toFixed(3)}.
+              </span>
+            ) : (
+              <span>
+                <strong>Quebrado (LR = {lr.toFixed(2)}):</strong> aperte <em>Treinar</em> para ver
+                a Loss oscilar. Depois reduza o Learning Rate (≤ 0.15) até a Loss de teste cair
+                abaixo de 0.25 após 15 épocas.
+              </span>
+            )}
+          </div>
+        )}
+
+        {activeDiag === 'overfit' && (
+          <div
+            className={`border-l-2 py-1 pl-3 text-xs leading-relaxed ${
+              diagOverfitSolved
+                ? 'border-[#1D4ED8] text-[#1D4ED8]'
+                : 'border-[#B84A27] text-[#1A1918]'
+            }`}
+          >
+            {diagOverfitSolved ? (
+              <span className="font-medium">
+                Diagnóstico resolvido: gap treino/teste reduzido para{' '}
+                {(metrics.testLoss - metrics.trainLoss).toFixed(3)} com {testAccPct}% de acurácia no
+                teste.
+              </span>
+            ) : (
+              <span>
+                <strong>Quebrado (6×6 neurônios, ruído 35%, sem regularização):</strong> ative L2 (ou
+                reduza neurônios) e treine por ≥ 15 épocas mantendo o gap{' '}
+                <code className="font-mono">testLoss − trainLoss &lt; 0.12</code> e acurácia de
+                teste ≥ 75%.
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Hyperparameters Row */}
