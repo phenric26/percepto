@@ -17,6 +17,7 @@ import {
 } from './demoRegistry';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { getLessonText } from '../../i18n/curriculumMetaEn';
+import { useLocalizedLessonSteps } from '../../i18n/useLocalizedLesson';
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -49,6 +50,7 @@ export function LessonPlayer({
 }: LessonPlayerProps) {
   const { locale, t } = useLanguage();
   const lessonText = getLessonText(lesson, locale);
+  const { steps: localizedSteps, hasFullEnglish } = useLocalizedLessonSteps(lesson, locale);
   const clampStep = (idx: number) => Math.max(0, Math.min(lesson.steps.length - 1, idx));
   const [stepIndex, setStepIndex] = useState(() => clampStep(initialStepIndex));
   const [linkCopied, setLinkCopied] = useState(false);
@@ -63,7 +65,7 @@ export function LessonPlayer({
     onStepChange(clamped);
   };
 
-  const step = lesson.steps[stepIndex] ?? lesson.steps[0];
+  const step = localizedSteps[stepIndex] ?? localizedSteps[0];
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === lesson.steps.length - 1;
 
@@ -182,7 +184,7 @@ export function LessonPlayer({
           {lessonText.subtitle}
         </p>
 
-        {locale === 'en' && t.lessonEnNotice && (
+        {locale === 'en' && !hasFullEnglish && t.lessonEnNotice && (
           <p className="mt-4 max-w-[65ch] border-l-2 border-[#E6E2DA] py-0.5 pl-3 font-mono text-[11px] leading-relaxed text-[#625E57]">
             {t.lessonEnNotice}
           </p>
