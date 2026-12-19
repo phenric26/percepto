@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { getAllLessons, getLessonById } from './data/curriculum';
 import { useProgress } from './hooks/useProgress';
@@ -24,6 +24,12 @@ export function App() {
   const [presentationMode, setPresentationMode] = useState<boolean>(initialUrl.present);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeLessonId, stepIndex]);
 
   const {
     completedIds,
@@ -176,7 +182,7 @@ export function App() {
           </header>
         )}
 
-        <main className="flex-1 overflow-y-auto bg-[#FBF9F5]">
+        <main ref={mainRef} className="flex-1 overflow-y-auto bg-[#FBF9F5]">
           {activeLesson ? (
             <LessonPlayer
               lesson={activeLesson}
