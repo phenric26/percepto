@@ -7,6 +7,7 @@ import {
   ReviewProgressMap,
   ReviewRating,
 } from '../../utils/spacedRepetition';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface SpacedReviewViewProps {
   reviewMap: ReviewProgressMap;
@@ -19,6 +20,7 @@ export function SpacedReviewView({
   onRateCard,
   onSelectLesson,
 }: SpacedReviewViewProps) {
+  const { t } = useLanguage();
   const [revealed, setRevealed] = useState(false);
   const [reviewedInSession, setReviewedInSession] = useState(0);
 
@@ -62,31 +64,28 @@ export function SpacedReviewView({
   return (
     <div className="mx-auto max-w-4xl px-6 py-12 sm:px-10">
       <header className="max-w-[65ch] space-y-3 border-b border-[#E6E2DA] pb-8">
-        <div className="font-mono text-xs text-[#625E57]">
-          Revisão espaçada · Curva de Ebbinghaus (1d → 3d → 7d → 14d → 30d)
-        </div>
+        <div className="font-mono text-xs text-[#625E57]">{t.reviewHeaderEyebrow}</div>
         <h1 className="font-display text-3xl font-medium tracking-tight text-[#1A1918] sm:text-4xl">
-          Flashcards conceituais
+          {t.reviewHeaderTitle}
         </h1>
         <p className="text-sm leading-[1.75] text-[#625E57]">
-          Revise os {GLOSSARY.length} conceitos centrais da trilha em ciclos curtos. Tudo fica salvo
-          localmente no seu navegador (e entra no Exportar/Importar JSON).
+          {t.reviewHeaderDesc(GLOSSARY.length)}
         </p>
       </header>
 
       <div className="my-6 flex flex-wrap gap-8 border-b border-[#E6E2DA] pb-5 font-mono text-xs tabular-nums">
         <div>
-          <span className="text-[#625E57]">Vencidos hoje: </span>
+          <span className="text-[#625E57]">{t.reviewDueToday}</span>
           <strong className={dueIds.length > 0 ? 'text-[#B84A27]' : 'text-[#1D4ED8]'}>
             {dueIds.length}
           </strong>
         </div>
         <div>
-          <span className="text-[#625E57]">Revisados nesta sessão: </span>
+          <span className="text-[#625E57]">{t.reviewSessionCount}</span>
           <strong className="text-[#1A1918]">{reviewedInSession}</strong>
         </div>
         <div>
-          <span className="text-[#625E57]">Consolidados (≥ 7d): </span>
+          <span className="text-[#625E57]">{t.reviewMastered}</span>
           <strong className="text-[#1D4ED8]">
             {masteredCount}/{GLOSSARY.length}
           </strong>
@@ -106,9 +105,7 @@ export function SpacedReviewView({
                 </span>
               )}
             </div>
-            <p className="font-mono text-[11px] text-[#625E57]">
-              Tente explicar em voz alta antes de revelar a resposta.
-            </p>
+            <p className="font-mono text-[11px] text-[#625E57]">{t.reviewPromptHint}</p>
           </div>
 
           {!revealed ? (
@@ -117,7 +114,7 @@ export function SpacedReviewView({
                 onClick={() => setRevealed(true)}
                 className="bg-[#1A1918] px-4 py-2 text-xs font-medium text-[#FBF9F5] transition-opacity hover:opacity-85"
               >
-                Revelar resposta (Espaço)
+                {t.reviewRevealBtn}
               </button>
             </div>
           ) : (
@@ -128,33 +125,31 @@ export function SpacedReviewView({
                   onClick={() => onSelectLesson(currentEntry.lessonId)}
                   className="mt-3 inline-flex items-center gap-1.5 border-b border-[#E6E2DA] pb-0.5 font-mono text-[11px] text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918]"
                 >
-                  Abrir lição correspondente
+                  {t.reviewOpenLesson}
                   <ArrowRight className="h-3 w-3" />
                 </button>
               </div>
 
               <div className="space-y-2">
-                <div className="font-mono text-[11px] text-[#625E57]">
-                  Como foi sua lembrança?
-                </div>
+                <div className="font-mono text-[11px] text-[#625E57]">{t.reviewHowWell}</div>
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={() => handleRate('again')}
                     className="border border-[#B84A27] px-3.5 py-2 font-mono text-xs font-medium text-[#B84A27] transition-colors hover:bg-[#B84A27] hover:text-[#FBF9F5]"
                   >
-                    Esqueci · {getNextIntervalDays(currentState, 'again')}d
+                    {t.reviewAgain} · {getNextIntervalDays(currentState, 'again')}d
                   </button>
                   <button
                     onClick={() => handleRate('hard')}
                     className="border border-[#E6E2DA] px-3.5 py-2 font-mono text-xs font-medium text-[#1A1918] transition-colors hover:border-[#1A1918]"
                   >
-                    Difícil · {getNextIntervalDays(currentState, 'hard')}d
+                    {t.reviewHard} · {getNextIntervalDays(currentState, 'hard')}d
                   </button>
                   <button
                     onClick={() => handleRate('good')}
                     className="bg-[#1D4ED8] px-3.5 py-2 font-mono text-xs font-medium text-[#FBF9F5] transition-opacity hover:opacity-85"
                   >
-                    Lembrei · {getNextIntervalDays(currentState, 'good')}d
+                    {t.reviewGood} · {getNextIntervalDays(currentState, 'good')}d
                   </button>
                 </div>
               </div>
@@ -164,15 +159,12 @@ export function SpacedReviewView({
       ) : (
         <section className="max-w-[65ch] space-y-3 border-l-2 border-[#1D4ED8] py-3 pl-5">
           <h2 className="font-display text-xl font-medium text-[#1A1918]">
-            Fila de revisão em dia
+            {t.reviewAllDoneTitle}
           </h2>
-          <p className="text-sm leading-[1.7] text-[#625E57]">
-            Você revisou todos os flashcards vencidos hoje. Volte amanhã para reforçar os próximos
-            conceitos no ponto ideal da curva de esquecimento.
-          </p>
-          <div className="pt-1 font-mono text-[11px] text-[#625E57] inline-flex items-center gap-1.5">
+          <p className="text-sm leading-[1.7] text-[#625E57]">{t.reviewAllDoneDesc}</p>
+          <div className="inline-flex items-center gap-1.5 pt-1 font-mono text-[11px] text-[#625E57]">
             <RotateCcw className="h-3 w-3" />
-            Próximos cards aparecem automaticamente quando o prazo vencer.
+            {t.reviewAllDoneNote}
           </div>
         </section>
       )}

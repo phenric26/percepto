@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronRight, Download, Lock, Upload } from 'lucide-react';
 import { CURRICULUM, getAllLessons } from '../../data/curriculum';
 import { AppView } from '../../utils/urlState';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { getLessonText, getModuleText } from '../../i18n/curriculumMetaEn';
 
 interface RoadmapViewProps {
   completedIds: string[];
@@ -24,6 +26,7 @@ export function RoadmapView({
   onExportProgress,
   onImportProgress,
 }: RoadmapViewProps) {
+  const { locale, t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [statusMsg, setStatusMsg] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const totalLessons = getAllLessons().length;
@@ -39,7 +42,7 @@ export function RoadmapView({
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    setStatusMsg({ tone: 'ok', text: 'Progresso exportado em JSON.' });
+    setStatusMsg({ tone: 'ok', text: t.exportedOk });
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,12 +52,10 @@ export function RoadmapView({
       const text = await file.text();
       const ok = onImportProgress(text);
       setStatusMsg(
-        ok
-          ? { tone: 'ok', text: 'Progresso importado e mesclado.' }
-          : { tone: 'error', text: 'Arquivo inválido. Selecione um JSON exportado por esta plataforma.' },
+        ok ? { tone: 'ok', text: t.importedOk } : { tone: 'error', text: t.importInvalid },
       );
     } catch {
-      setStatusMsg({ tone: 'error', text: 'Não foi possível ler o arquivo selecionado.' });
+      setStatusMsg({ tone: 'error', text: t.importReadError });
     } finally {
       e.target.value = '';
     }
@@ -64,17 +65,11 @@ export function RoadmapView({
     <div className="mx-auto max-w-4xl px-6 py-12 lg:px-14 lg:py-20">
       {/* Header */}
       <header className="mb-16 border-b border-[#E6E2DA] pb-10">
-        <p className="mb-3 font-mono text-xs text-[#625E57]">
-          Publicação científica interativa
-        </p>
+        <p className="mb-3 font-mono text-xs text-[#625E57]">{t.homeEyebrow}</p>
         <h1 className="font-display mb-5 max-w-[24ch] text-4xl font-medium leading-[1.08] tracking-tight text-[#1A1918] sm:text-5xl">
-          Entenda Deep Learning vendo a matemática acontecer.
+          {t.homeHeadline}
         </h1>
-        <p className="max-w-[65ch] text-base leading-[1.72] text-[#625E57]">
-          Uma trilha progressiva sem fórmulas estáticas. Cada lição parte de um limite real, mostra
-          a anatomia visual do conceito direto no papel e permite manipular pesos, ativações e
-          gradientes no navegador.
-        </p>
+        <p className="max-w-[65ch] text-base leading-[1.72] text-[#625E57]">{t.homeLead}</p>
 
         {/* Progress summary & backup controls */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E2DA] pt-5">
@@ -83,13 +78,13 @@ export function RoadmapView({
               <strong className="font-mono font-medium text-[#1A1918] tabular-nums">
                 {completedIds.length}/{totalLessons}
               </strong>{' '}
-              lições concluídas
+              {t.lessonsCompleted}
             </span>
             <span>
               <strong className="font-mono font-medium text-[#1A1918] tabular-nums">
                 {completedMissionCount}/{totalMissions}
               </strong>{' '}
-              missões verificadas
+              {t.verifiedMissions.toLowerCase()}
             </span>
           </div>
 
@@ -99,14 +94,14 @@ export function RoadmapView({
               className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918]"
             >
               <Download className="h-3.5 w-3.5" />
-              Exportar JSON
+              {t.exportJson}
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex items-center gap-1.5 border-b border-transparent pb-0.5 text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918]"
             >
               <Upload className="h-3.5 w-3.5" />
-              Importar JSON
+              {t.importJson}
             </button>
             <input
               ref={fileInputRef}
@@ -132,14 +127,11 @@ export function RoadmapView({
       {/* Discreet Practice & Retention Strip */}
       <section className="mb-16 grid gap-8 border-b border-[#E6E2DA] pb-12 sm:grid-cols-3">
         <div className="space-y-2">
-          <div className="font-mono text-[11px] text-[#625E57]">Prática ao vivo</div>
+          <div className="font-mono text-[11px] text-[#625E57]">{t.stripPracticeEyebrow}</div>
           <h2 className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
-            4 Desafios de Diagnóstico
+            {t.stripPracticeTitle}
           </h2>
-          <p className="text-xs leading-[1.65] text-[#625E57]">
-            Cenários já quebrados para estabilizar nos controles: LR divergindo, overfitting,
-            geração caótica (T + Top-p) e chunking/cosseno no RAG.
-          </p>
+          <p className="text-xs leading-[1.65] text-[#625E57]">{t.stripPracticeDesc}</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 font-mono text-[11px]">
             <button
               onClick={() => onSelectLesson('sandbox')}
@@ -164,40 +156,35 @@ export function RoadmapView({
 
         <div className="space-y-2">
           <div className="font-mono text-[11px] text-[#625E57]">
-            Curva de Ebbinghaus{' '}
+            {t.stripReviewEyebrow}{' '}
             {dueReviewCount > 0 && (
-              <span className="text-[#B84A27] tabular-nums">· {dueReviewCount} vencidos</span>
+              <span className="text-[#B84A27] tabular-nums">{t.stripReviewDue(dueReviewCount)}</span>
             )}
           </div>
           <h2 className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
-            Revisão Espaçada
+            {t.stripReviewTitle}
           </h2>
-          <p className="text-xs leading-[1.65] text-[#625E57]">
-            43 flashcards conceituais com intervalos de 1 a 30 dias salvos localmente no navegador.
-          </p>
+          <p className="text-xs leading-[1.65] text-[#625E57]">{t.stripReviewDesc}</p>
           <button
             onClick={() => onSelectView('review')}
-            className="inline-flex items-center gap-1.5 pt-1 font-mono text-[11px] text-[#1A1918] border-b border-[#E6E2DA] pb-0.5 hover:border-[#1A1918]"
+            className="inline-flex items-center gap-1.5 border-b border-[#E6E2DA] pb-0.5 pt-1 font-mono text-[11px] text-[#1A1918] hover:border-[#1A1918]"
           >
-            Abrir revisão
+            {t.stripReviewCta}
             <ArrowRight className="h-3 w-3" />
           </button>
         </div>
 
         <div className="space-y-2">
-          <div className="font-mono text-[11px] text-[#625E57]">Júnior · Pleno · Sênior</div>
+          <div className="font-mono text-[11px] text-[#625E57]">{t.stripInterviewEyebrow}</div>
           <h2 className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
-            15 Entrevistas Técnicas
+            {t.stripInterviewTitle}
           </h2>
-          <p className="text-xs leading-[1.65] text-[#625E57]">
-            Perguntas reais de ML e Deep Learning com roteiro de resposta, armadilhas comuns e link
-            direto para a lição.
-          </p>
+          <p className="text-xs leading-[1.65] text-[#625E57]">{t.stripInterviewDesc}</p>
           <button
             onClick={() => onSelectView('interviews')}
-            className="inline-flex items-center gap-1.5 pt-1 font-mono text-[11px] text-[#1A1918] border-b border-[#E6E2DA] pb-0.5 hover:border-[#1A1918]"
+            className="inline-flex items-center gap-1.5 border-b border-[#E6E2DA] pb-0.5 pt-1 font-mono text-[11px] text-[#1A1918] hover:border-[#1A1918]"
           >
-            Praticar entrevistas
+            {t.stripInterviewCta}
             <ArrowRight className="h-3 w-3" />
           </button>
         </div>
@@ -207,33 +194,35 @@ export function RoadmapView({
       <div className="space-y-16">
         {CURRICULUM.map((mod) => {
           const isAvailable = mod.status === 'available';
+          const modText = getModuleText(mod, locale);
           return (
             <section key={mod.id} className={isAvailable ? '' : 'opacity-60'}>
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-2xl font-medium tracking-tight text-[#1A1918] sm:text-[28px]">
-                  Módulo {mod.number}: {mod.title}
+                  {t.moduleWord} {mod.number}: {modText.title}
                 </h2>
 
                 {isAvailable ? (
                   <span className="font-mono text-xs text-[#625E57] tabular-nums">
-                    {mod.lessons.length} lições
+                    {t.lessonsCount(mod.lessons.length)}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-xs text-[#625E57]">
                     <Lock className="h-3 w-3" />
-                    Em desenvolvimento
+                    {t.inDevelopment}
                   </span>
                 )}
               </div>
 
               <p className="mb-6 max-w-[65ch] text-sm leading-[1.68] text-[#625E57]">
-                {mod.description}
+                {modText.description}
               </p>
 
               {isAvailable ? (
                 <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA]">
                   {mod.lessons.map((lesson) => {
                     const done = completedIds.includes(lesson.id);
+                    const lessonText = getLessonText(lesson, locale);
                     return (
                       <button
                         key={lesson.id}
@@ -246,9 +235,9 @@ export function RoadmapView({
                           </span>
                           <div>
                             <h3 className="text-[15px] font-medium text-[#1A1918] group-hover:underline group-hover:decoration-[#1A1918]/30 group-hover:underline-offset-4">
-                              {lesson.title}
+                              {lessonText.title}
                             </h3>
-                            <p className="mt-0.5 text-sm text-[#625E57]">{lesson.subtitle}</p>
+                            <p className="mt-0.5 text-sm text-[#625E57]">{lessonText.subtitle}</p>
                           </div>
                         </div>
 
@@ -256,7 +245,7 @@ export function RoadmapView({
                           {done ? (
                             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1A1918]">
                               <Check className="h-3 w-3" />
-                              Concluída
+                              {t.completedBadge}
                             </span>
                           ) : (
                             <span className="hidden font-mono text-[11px] text-[#625E57] tabular-nums sm:inline">
