@@ -12,6 +12,11 @@ async function loadModuleEn(moduleId: string): Promise<ModuleStepsOverrideMap | 
     moduleCache[moduleId] = mod.MODULE_5_EN;
     return mod.MODULE_5_EN;
   }
+  if (moduleId === 'module-4') {
+    const mod = await import('./module4En');
+    moduleCache[moduleId] = mod.MODULE_4_EN;
+    return mod.MODULE_4_EN;
+  }
   return null;
 }
 
