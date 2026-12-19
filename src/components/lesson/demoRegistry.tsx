@@ -148,6 +148,9 @@ const DEMO_MAP: Record<DemoKey, ComponentType> = {
   'quantization-walkthrough': lazy(() =>
     import('./QuantizationWalkthrough').then((m) => ({ default: m.QuantizationWalkthrough })),
   ),
+  'context-window-walkthrough': lazy(() =>
+    import('./ContextWindowWalkthrough').then((m) => ({ default: m.ContextWindowWalkthrough })),
+  ),
   'rag-walkthrough': lazy(() =>
     import('./RAGWalkthrough').then((m) => ({ default: m.RAGWalkthrough })),
   ),

@@ -26,7 +26,7 @@ Além disso, a plataforma oferece **roteamento por URL** (`?lesson=resnet&step=1
 
 ---
 
-## Mapa do currículo (5 módulos · 41 lições)
+## Mapa do currículo (5 módulos · 42 lições)
 
 | Módulo | Foco | Lições |
 | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ Além disso, a plataforma oferece **roteamento por URL** (`?lesson=resnet&step=1
 | **2. Visão Computacional (CNNs)** | Tensores RGB (`HWC`/`CHW`), Conv2D, Padding/Stride/Dilation, Campo Receptivo, Pooling/Flatten/Softmax, LeNet-5 → VGG, ResNet, **Transfer Learning** e Laboratório CNN | **9** (`2.1` – `2.9`) |
 | **3. Sequências & Embeddings** | Tokenização BPE em bytes, One-Hot vs. Embeddings Densos, Similaridade de Cosseno & Word2Vec, Positional Encoding, RNNs, LSTMs e Laboratório de Sequências | **7** (`3.1` – `3.7`) |
 | **4. Attention & Transformers** | Self-Attention (`"banco"`), Q/K/V na mão (`"O gato dorme"`), Multi-Head & Máscara Causal, Bloco Transformer Pre-Norm (`RMSNorm`/`SwiGLU`) e Laboratório de Atenção | **5** (`4.1` – `4.5`) |
-| **5. Do Bloco Transformer ao LLM Real** | Amostragem (Temperatura, Top-k, Top-p), KV Cache, **Fine-Tuning (SFT)**, LoRA (`W + (α/r)·B·A`), Quantização (`FP32 → INT4`) e RAG / Context Window | **6** (`5.1` – `5.6`) |
+| **5. Do Bloco Transformer ao LLM Real** | Amostragem (Temperatura, Top-k, Top-p), KV Cache, **Fine-Tuning (SFT)**, LoRA (`W + (α/r)·B·A`), Quantização (`FP32 → INT4`), **Context Window** e **RAG** | **7** (`5.1` – `5.7`) |
 
 ---
 
