@@ -257,6 +257,10 @@ export interface RAGQuery {
   label: string;
   question: string;
   vec: [number, number, number];
+  /** Optional diagnostic note when pure cosine similarity retrieves a misleading top-1 chunk */
+  trapNote?: string;
+  /** ID of the misleading chunk ranked #1 by pure cosine */
+  trapChunkId?: string;
 }
 
 export const RAG_CORPUS: RAGChunk[] = [
@@ -295,6 +299,13 @@ export const RAG_CORPUS: RAGChunk[] = [
     tokens: 40,
     vec: [0.14, 0.92, 0.08],
   },
+  {
+    id: 'c6',
+    source: 'Política de Exceções · p. 19',
+    text: 'NÃO há reembolso de hospedagem para viagens de treinamento interno sem aprovação prévia.',
+    tokens: 45,
+    vec: [0.94, 0.18, 0.04],
+  },
 ];
 
 export const RAG_QUERIES: RAGQuery[] = [
@@ -315,6 +326,15 @@ export const RAG_QUERIES: RAGQuery[] = [
     label: 'Divisão de férias',
     question: 'Posso dividir minhas férias em três partes?',
     vec: [0.10, 0.05, 0.96],
+  },
+  {
+    id: 'q-armadilha',
+    label: 'Armadilha: cosseno errado',
+    question: 'Como funciona o reembolso de hospedagem em viagens de treinamento externo?',
+    vec: [0.94, 0.19, 0.04],
+    trapChunkId: 'c6',
+    trapNote:
+      'A similaridade de cosseno ranqueou em #1 o trecho sobre treinamento INTERNO com negação ("NÃO há reembolso") porque quase todos os termos coincidem ("reembolso", "hospedagem", "viagens", "treinamento"). Embeddings densos capturam tópico geral, mas falham fácil em negações e termos técnicos parecidos (interno vs. externo). Na prática, mitiga-se isso com busca híbrida (BM25 + vetores), filtros de metadados e um Reranker (cross-encoder).',
   },
 ];
 
@@ -347,4 +367,48 @@ export function retrieveRAGChunks(
     return { ...c, selected, fitsBudget };
   });
   return { ranked, usedTokens };
+}
+
+// =====================================================================
+// 5.7 — Diagnóstico de Chunking (cortando contexto no meio)
+// =====================================================================
+export const RAG_CHUNKING_DOC =
+  'Pedidos de reembolso de viagem devem ser enviados em até 10 dias úteis com nota fiscal. Exceto para compras corporativas acima de R$ 2.000, que exigem aprovação prévia da diretoria antes do embarque.';
+
+export interface TextChunk {
+  index: number;
+  text: string;
+  wordCount: number;
+  hasMainRule: boolean;
+  hasException: boolean;
+}
+
+export function chunkDocument(
+  text: string,
+  chunkSize: number,
+  overlap: number,
+): TextChunk[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const safeSize = Math.max(4, Math.floor(chunkSize));
+  const safeOverlap = Math.max(0, Math.min(safeSize - 1, Math.floor(overlap)));
+  const step = Math.max(1, safeSize - safeOverlap);
+
+  const chunks: TextChunk[] = [];
+  for (let start = 0; start < words.length; start += step) {
+    const slice = words.slice(start, start + safeSize);
+    const joined = slice.join(' ');
+    chunks.push({
+      index: chunks.length,
+      text: joined,
+      wordCount: slice.length,
+      hasMainRule: joined.includes('10 dias úteis'),
+      hasException: joined.includes('aprovação prévia'),
+    });
+    if (start + safeSize >= words.length) break;
+  }
+  return chunks;
+}
+
+export function isChunkingContextIntact(chunks: TextChunk[]): boolean {
+  return chunks.some((c) => c.hasMainRule && c.hasException);
 }
