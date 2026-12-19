@@ -1,6 +1,8 @@
 import { BookOpen, Briefcase, Check, Layers, Lock, RotateCcw, Search } from 'lucide-react';
 import { CURRICULUM, getAllLessons } from '../../data/curriculum';
 import { AppView } from '../../utils/urlState';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { getLessonText, getModuleText } from '../../i18n/curriculumMetaEn';
 
 interface SidebarProps {
   activeLessonId: string | null;
@@ -29,26 +31,55 @@ export function Sidebar({
   onOpenSearch,
   onResetProgress,
 }: SidebarProps) {
+  const { locale, setLocale, t } = useLanguage();
   const totalLessons = getAllLessons().length;
   const pct = totalLessons > 0 ? Math.round((completedIds.length / totalLessons) * 100) : 0;
 
   return (
     <aside className="flex h-full w-68 shrink-0 flex-col border-r border-[#E6E2DA] bg-[#F3EFE8]">
-      {/* Brand */}
-      <button
-        onClick={onSelectHome}
-        className="border-b border-[#E6E2DA] px-5 py-5 text-left transition-colors hover:bg-[#EBE5DB]"
-      >
-        <div className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
-          Percepto
+      {/* Brand + PT/EN Toggle */}
+      <div className="flex items-start justify-between gap-2 border-b border-[#E6E2DA] px-5 py-5">
+        <button
+          onClick={onSelectHome}
+          className="text-left transition-opacity hover:opacity-75"
+        >
+          <div className="font-display text-xl font-medium tracking-tight text-[#1A1918]">
+            Percepto
+          </div>
+          <div className="mt-0.5 text-xs text-[#625E57]">{t.brandSubtitle}</div>
+        </button>
+        <div
+          className="mt-0.5 inline-flex shrink-0 border border-[#E6E2DA] bg-[#FBF9F5] font-mono text-[10.5px]"
+          role="group"
+          aria-label="Language toggle"
+        >
+          <button
+            onClick={() => setLocale('pt')}
+            className={`px-1.5 py-0.5 transition-colors ${
+              locale === 'pt'
+                ? 'bg-[#1A1918] font-medium text-[#FBF9F5]'
+                : 'text-[#625E57] hover:text-[#1A1918]'
+            }`}
+          >
+            PT
+          </button>
+          <button
+            onClick={() => setLocale('en')}
+            className={`px-1.5 py-0.5 transition-colors ${
+              locale === 'en'
+                ? 'bg-[#1A1918] font-medium text-[#FBF9F5]'
+                : 'text-[#625E57] hover:text-[#1A1918]'
+            }`}
+          >
+            EN
+          </button>
         </div>
-        <div className="mt-0.5 text-xs text-[#625E57]">Caderno interativo de Deep Learning</div>
-      </button>
+      </div>
 
       {/* Progress */}
       <div className="border-b border-[#E6E2DA] px-5 py-3.5">
         <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="text-[#625E57]">Progresso</span>
+          <span className="text-[#625E57]">{t.progress}</span>
           <span className="font-mono text-[11px] text-[#1A1918] tabular-nums">
             {completedIds.length}/{totalLessons} ({pct}%)
           </span>
@@ -61,7 +92,7 @@ export function Sidebar({
         </div>
         {totalMissions > 0 && (
           <div className="mt-2 flex items-center justify-between text-[11px] text-[#625E57]">
-            <span>Missões verificadas</span>
+            <span>{t.verifiedMissions}</span>
             <span className="font-mono text-[#1A1918] tabular-nums">
               {completedMissionCount}/{totalMissions}
             </span>
@@ -77,7 +108,7 @@ export function Sidebar({
         >
           <span className="inline-flex items-center gap-2">
             <Search className="h-3.5 w-3.5" />
-            Buscar lição ou termo
+            {t.searchPlaceholder}
           </span>
           <kbd className="font-mono text-[10px] text-[#625E57]">Ctrl K</kbd>
         </button>
@@ -91,7 +122,7 @@ export function Sidebar({
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" />
-          Índice da trilha
+          {t.curriculumIndex}
         </button>
 
         <button
@@ -104,7 +135,7 @@ export function Sidebar({
         >
           <span className="inline-flex items-center gap-2">
             <Layers className="h-3.5 w-3.5" />
-            Revisão espaçada
+            {t.spacedReview}
           </span>
           {dueReviewCount > 0 && (
             <span className="font-mono text-[10px] text-[#B84A27] tabular-nums">
@@ -122,27 +153,30 @@ export function Sidebar({
           }`}
         >
           <Briefcase className="h-3.5 w-3.5" />
-          Entrevistas técnicas
+          {t.technicalInterviews}
         </button>
 
         <div className="space-y-6">
-          {CURRICULUM.map((mod) => (
+          {CURRICULUM.map((mod) => {
+            const modText = getModuleText(mod, locale);
+            return (
             <div key={mod.id}>
               <div className="mb-1 flex items-center justify-between px-3">
                 <span className="font-mono text-[11px] font-medium text-[#1A1918]">
-                  Módulo {mod.number}
+                  {t.moduleWord} {mod.number}
                 </span>
                 {mod.status === 'coming-soon' && (
-                  <span className="text-[11px] text-[#625E57]">Em breve</span>
+                  <span className="text-[11px] text-[#625E57]">{t.comingSoon}</span>
                 )}
               </div>
-              <div className="mb-2 px-3 text-xs text-[#625E57]">{mod.title}</div>
+              <div className="mb-2 px-3 text-xs text-[#625E57]">{modText.title}</div>
 
               {mod.status === 'available' ? (
                 <ul className="space-y-0.5">
                   {mod.lessons.map((lesson) => {
                     const isActive = activeLessonId === lesson.id;
                     const done = completedIds.includes(lesson.id);
+                    const lessonText = getLessonText(lesson, locale);
                     return (
                       <li key={lesson.id}>
                         <button
@@ -168,7 +202,7 @@ export function Sidebar({
                             <span className="mr-1.5 font-mono text-[11px] tabular-nums opacity-70">
                               {lesson.number}
                             </span>
-                            {lesson.title}
+                            {lessonText.title}
                           </span>
                         </button>
                       </li>
@@ -182,7 +216,8 @@ export function Sidebar({
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       </nav>
 
@@ -194,7 +229,7 @@ export function Sidebar({
             className="flex w-full items-center justify-center gap-1.5 py-1.5 text-xs text-[#625E57] transition-colors hover:text-[#1A1918]"
           >
             <RotateCcw className="h-3 w-3" />
-            Resetar progresso
+            {t.resetProgress}
           </button>
         </div>
       )}

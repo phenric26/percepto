@@ -9,6 +9,7 @@ import { RoadmapView } from './components/home/RoadmapView';
 import { LessonPlayer } from './components/lesson/LessonPlayer';
 import { AppView, readWindowUrlState, writeWindowUrlState } from './utils/urlState';
 import { getDueCardIds } from './utils/spacedRepetition';
+import { useLanguage } from './i18n/LanguageContext';
 
 const SpacedReviewView = lazy(() =>
   import('./components/study/SpacedReviewView').then((m) => ({ default: m.SpacedReviewView })),
@@ -18,6 +19,7 @@ const InterviewPrepView = lazy(() =>
 );
 
 export function App() {
+  const { locale, toggleLocale } = useLanguage();
   const initialUrl = useMemo(() => {
     const parsed = readWindowUrlState();
     const exists = parsed.lessonId ? Boolean(getLessonById(parsed.lessonId)) : false;
@@ -203,7 +205,14 @@ export function App() {
             >
               Percepto
             </button>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={toggleLocale}
+                className="border border-[#E6E2DA] px-2 py-0.5 font-mono text-[11px] text-[#1A1918] hover:border-[#1A1918]"
+                aria-label="Alternar idioma PT/EN"
+              >
+                {locale === 'pt' ? 'PT' : 'EN'}
+              </button>
               <button
                 onClick={() => setSearchOpen(true)}
                 className="p-1.5 text-[#625E57] hover:text-[#1A1918]"
