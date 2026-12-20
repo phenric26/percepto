@@ -27,6 +27,11 @@ async function loadModuleEn(moduleId: string): Promise<ModuleStepsOverrideMap | 
     moduleCache[moduleId] = mod.MODULE_2_EN;
     return mod.MODULE_2_EN;
   }
+  if (moduleId === 'module-1') {
+    const mod = await import('./module1En');
+    moduleCache[moduleId] = mod.MODULE_1_EN;
+    return mod.MODULE_1_EN;
+  }
   return null;
 }
 
