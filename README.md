@@ -75,9 +75,3 @@ A lista completa da base técnica, didática, pedagógica e de design editorial 
 - [`poloclub/transformer-explainer`](https://github.com/poloclub/transformer-explainer) · [`jalammar.github.io/illustrated-transformer`](https://jalammar.github.io/illustrated-transformer/) · [`harvardnlp/annotated-transformer`](https://github.com/harvardnlp/annotated-transformer) · [3Blue1Brown Attention](https://www.3blue1brown.com/lessons/attention)
 - [`distillpub/template`](https://github.com/distillpub/template) · [`edwardtufte/tufte-css`](https://github.com/edwardtufte/tufte-css) · [`ciechanow.ski`](https://ciechanow.ski/)
 
----
-
-## Checklist rápido pós-deploy
-
-- [x] Atualizar URL de produção (`https://percepto-dl.vercel.app/`).
-- [x] Adicionar `og:image` (`1200×630`) em `index.html` e 2 GIFs animados no `README.md`.
