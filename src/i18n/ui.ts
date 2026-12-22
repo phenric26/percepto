@@ -14,6 +14,22 @@ export interface UiStrings {
   homeEyebrow: string;
   homeHeadline: string;
   homeLead: string;
+  homeScopeMeta: (modules: number, lessons: number, flashcards: number) => string;
+  homeFilterPlaceholder: string;
+  homeFilterClear: string;
+  homeNoMatches: string;
+  continueEyebrow: string;
+  continueResumeCta: string;
+  continueNextCta: string;
+  startEyebrow: string;
+  startTitle: string;
+  startDesc: string;
+  startBeginnerCta: string;
+  startSkipLabel: string;
+  tabModules: string;
+  tabLabs: string;
+  labsIntro: string;
+  openLabCta: string;
   lessonsCompleted: string;
   exportJson: string;
   importJson: string;
@@ -75,8 +91,16 @@ export interface UiStrings {
   exitPresentMode: string;
   prevStep: string;
   nextStep: string;
+  prevLesson: string;
   nextLesson: string;
   finishTrack: string;
+  quickPathsLabel: string;
+  quickPathZero: string;
+  quickPathLLMs: string;
+  quickPathInterview: string;
+  palettePlaceholder: string;
+  paletteNavHint: string;
+  paletteNoResults: (q: string) => string;
 }
 
 export const UI_STRINGS: Record<Locale, UiStrings> = {
@@ -95,6 +119,25 @@ export const UI_STRINGS: Record<Locale, UiStrings> = {
     homeHeadline: 'Entenda Deep Learning vendo a matemática acontecer.',
     homeLead:
       'Uma trilha progressiva sem fórmulas estáticas. Cada lição parte de um limite real, mostra a anatomia visual do conceito direto no papel e permite manipular pesos, ativações e gradientes no navegador.',
+    homeScopeMeta: (m, l, f) =>
+      `${m} módulos · ${l} lições interativas · ${f} flashcards · 100% no navegador`,
+    homeFilterPlaceholder: 'Filtrar lições ou temas (ex.: Attention, LoRA, RAG)...',
+    homeFilterClear: 'Limpar',
+    homeNoMatches: 'Nenhuma lição encontrada para este filtro.',
+    continueEyebrow: 'Continuar estudando',
+    continueResumeCta: 'Retomar lição',
+    continueNextCta: 'Ir para a próxima lição',
+    startEyebrow: 'Por onde começar',
+    startTitle: 'Siga do Perceptron ao Mini-GPT — ou pule direto para onde quiser',
+    startDesc:
+      'Se está começando do zero, inicie pela Lição 1.1. Se já domina os fundamentos, salte direto para Transformers ou para o laboratório final.',
+    startBeginnerCta: 'Começar na 1.1',
+    startSkipLabel: 'Ou pular para:',
+    tabModules: 'Trilha por Módulos',
+    tabLabs: 'Laboratórios Diretos',
+    labsIntro:
+      'Acesso direto aos simuladores e laboratórios práticos — sem precisar abrir módulo por módulo.',
+    openLabCta: 'Abrir laboratório',
     lessonsCompleted: 'lições concluídas',
     exportJson: 'Exportar JSON',
     importJson: 'Importar JSON',
@@ -160,8 +203,16 @@ export const UI_STRINGS: Record<Locale, UiStrings> = {
     exitPresentMode: 'Sair do modo aula',
     prevStep: 'Passo anterior',
     nextStep: 'Próximo passo',
+    prevLesson: 'Lição anterior',
     nextLesson: 'Próxima lição',
     finishTrack: 'Concluir trilha',
+    quickPathsLabel: 'Rotas rápidas:',
+    quickPathZero: 'Do zero (1.1)',
+    quickPathLLMs: 'Foco em LLMs (4.1)',
+    quickPathInterview: 'Entrevistas técnicas',
+    palettePlaceholder: 'Buscar lição, laboratório, sigla ou ação (ex.: AdamW, LoRA, RAG)...',
+    paletteNavHint: 'Use ↑ ↓ para navegar e Enter para abrir',
+    paletteNoResults: (q) => `Nenhum resultado para "${q}". Tente outro termo ou sigla.`,
   },
   en: {
     brandSubtitle: 'Interactive Deep Learning Notebook',
@@ -178,6 +229,25 @@ export const UI_STRINGS: Record<Locale, UiStrings> = {
     homeHeadline: 'Understand Deep Learning by watching the math happen.',
     homeLead:
       'A progressive track with zero static walls of formulas. Every lesson starts from a concrete failure mode, shows its visual anatomy directly on paper, and lets you manipulate weights, activations, and gradients live in the browser.',
+    homeScopeMeta: (m, l, f) =>
+      `${m} modules · ${l} interactive lessons · ${f} flashcards · 100% in the browser`,
+    homeFilterPlaceholder: 'Filter lessons or topics (e.g. Attention, LoRA, RAG)...',
+    homeFilterClear: 'Clear',
+    homeNoMatches: 'No lessons match this filter.',
+    continueEyebrow: 'Continue studying',
+    continueResumeCta: 'Resume lesson',
+    continueNextCta: 'Continue to next lesson',
+    startEyebrow: 'Where to start',
+    startTitle: 'Go from Perceptron to Mini-GPT — or jump straight ahead',
+    startDesc:
+      'Starting from scratch? Begin at Lesson 1.1. Already know the basics? Jump straight into Self-Attention or the Mini-GPT capstone.',
+    startBeginnerCta: 'Start at 1.1',
+    startSkipLabel: 'Or jump to:',
+    tabModules: 'Modules Track',
+    tabLabs: 'Direct Labs',
+    labsIntro:
+      'Direct shortcuts to the interactive simulators and hands-on labs — no need to browse module by module.',
+    openLabCta: 'Open lab',
     lessonsCompleted: 'lessons completed',
     exportJson: 'Export JSON',
     importJson: 'Import JSON',
@@ -244,7 +314,15 @@ export const UI_STRINGS: Record<Locale, UiStrings> = {
     exitPresentMode: 'Exit classroom mode',
     prevStep: 'Previous step',
     nextStep: 'Next step',
+    prevLesson: 'Previous lesson',
     nextLesson: 'Next lesson',
     finishTrack: 'Finish track',
+    quickPathsLabel: 'Quick paths:',
+    quickPathZero: 'From scratch (1.1)',
+    quickPathLLMs: 'Focus on LLMs (4.1)',
+    quickPathInterview: 'Technical interviews',
+    palettePlaceholder: 'Search lesson, lab, acronym, or action (e.g. AdamW, LoRA, RAG)...',
+    paletteNavHint: 'Use ↑ ↓ to navigate and Enter to open',
+    paletteNoResults: (q) => `No results for "${q}". Try another term or acronym.`,
   },
 };

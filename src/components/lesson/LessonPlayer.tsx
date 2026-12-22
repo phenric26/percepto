@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Link2, Maximize2, Minimize2 } from 'lucide-react';
-import { Lesson } from '../../types/curriculum';
+import { Lesson, Module } from '../../types/curriculum';
 import { buildShareableUrl } from '../../utils/urlState';
 import { CodeBridge } from './CodeBridge';
 import { MissionBanner } from './MissionBanner';
@@ -9,6 +9,9 @@ import { LessonBlockNav } from './LessonBlockNav';
 import { MathEquation, MathInline, MathLine } from './MathEquation';
 import { PredictionPrompt } from './PredictionPrompt';
 import { ReferencesFooter } from './ReferencesFooter';
+import { ModuleCheckpoint } from './ModuleCheckpoint';
+import { ProductionNotesStrip } from './ProductionNotesStrip';
+import { CostVramCalculator } from './CostVramCalculator';
 import {
   renderLazy3DAnatomy,
   renderLazyDemo,
@@ -16,11 +19,13 @@ import {
   renderLazyVisualizer,
 } from './demoRegistry';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { getLessonText } from '../../i18n/curriculumMetaEn';
+import { getLessonText, getModuleText } from '../../i18n/curriculumMetaEn';
 import { useLocalizedLessonSteps } from '../../i18n/useLocalizedLesson';
 
 interface LessonPlayerProps {
   lesson: Lesson;
+  module?: Module | null;
+  prevLesson?: Lesson | null;
   nextLesson: Lesson | null;
   initialStepIndex?: number;
   isCompleted: boolean;
@@ -36,6 +41,8 @@ interface LessonPlayerProps {
 
 export function LessonPlayer({
   lesson,
+  module,
+  prevLesson,
   nextLesson,
   initialStepIndex = 0,
   isCompleted,
@@ -54,10 +61,28 @@ export function LessonPlayer({
   const clampStep = (idx: number) => Math.max(0, Math.min(lesson.steps.length - 1, idx));
   const [stepIndex, setStepIndex] = useState(() => clampStep(initialStepIndex));
   const [linkCopied, setLinkCopied] = useState(false);
+  const [readProgress, setReadProgress] = useState(0);
+  const articleRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setStepIndex(clampStep(initialStepIndex));
   }, [lesson.id, initialStepIndex]);
+
+  useEffect(() => {
+    const scrollEl = articleRef.current?.closest('main');
+    if (!scrollEl) return;
+    const update = () => {
+      const maxScroll = scrollEl.scrollHeight - scrollEl.clientHeight;
+      setReadProgress(maxScroll > 0 ? Math.min(100, Math.max(0, (scrollEl.scrollTop / maxScroll) * 100)) : 0);
+    };
+    update();
+    scrollEl.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      scrollEl.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [lesson.id, stepIndex]);
 
   const goToStep = (next: number) => {
     const clamped = clampStep(next);
@@ -106,15 +131,49 @@ export function LessonPlayer({
   };
 
   const proseSize = presentationMode ? 'text-[18px]' : 'text-[16.5px]';
+  const moduleText = module ? getModuleText(module, locale) : null;
 
   return (
-    <article
-      className={`mx-auto px-6 py-10 lg:px-14 lg:py-16 ${
-        presentationMode ? 'max-w-5xl' : 'max-w-4xl xl:max-w-[1060px]'
-      }`}
-    >
-      {/* Lesson Header */}
-      <header className="mb-10 border-b border-[#E6E2DA] pb-8">
+    <>
+      {/* Fine 2px reading progress bar */}
+      <div className="sticky top-0 z-30 h-[2px] w-full bg-transparent" aria-hidden="true">
+        <div
+          className="h-full bg-[#1A1918] transition-[width] duration-75"
+          style={{ width: `${readProgress}%` }}
+        />
+      </div>
+
+      <article
+        ref={articleRef}
+        className={`mx-auto px-6 py-10 lg:px-14 lg:py-16 ${
+          presentationMode ? 'max-w-5xl' : 'max-w-4xl xl:max-w-[1060px]'
+        }`}
+      >
+        {/* Editorial Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-4 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#625E57]"
+        >
+          <button
+            onClick={onBackToRoadmap}
+            className="transition-colors hover:text-[#1A1918] hover:underline hover:underline-offset-4"
+          >
+            {t.backToRoadmap}
+          </button>
+          {module && moduleText && (
+            <>
+              <span aria-hidden="true">/</span>
+              <span className="tabular-nums">
+                {t.moduleWord} {String(module.number).padStart(2, '0')} · {moduleText.title}
+              </span>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span className="text-[#1A1918] tabular-nums">{lesson.number}</span>
+        </nav>
+
+        {/* Lesson Header */}
+        <header className="mb-10 border-b border-[#E6E2DA] pb-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <span className="font-mono text-xs text-[#625E57] tabular-nums">
@@ -561,6 +620,12 @@ export function LessonPlayer({
         </section>
       )}
 
+      {/* Real Hardware / Monthly Cost Trade-off Calculator (KV Cache, Quantization, RAG) */}
+      <CostVramCalculator lessonId={lesson.id} />
+
+      {/* Production Engineering Strip ("Onde isso aparece na prática") */}
+      <ProductionNotesStrip lessonId={lesson.id} />
+
       {/* Optional PyTorch Code Bridge */}
       {lesson.pytorchCode && (
         <div id="block-code" className="mb-12 scroll-mt-14">
@@ -575,19 +640,35 @@ export function LessonPlayer({
         </div>
       )}
 
+      {/* Module Quick Review Checkpoint (shown on the last lesson of each module) */}
+      {module && module.lessons[module.lessons.length - 1]?.id === lesson.id && (
+        <ModuleCheckpoint moduleId={module.id} moduleNumber={module.number} />
+      )}
+
       {/* Curated References Footer */}
       <ReferencesFooter lessonId={lesson.id} moduleId={lesson.moduleId} />
 
       {/* Bottom Navigation */}
-      <footer className="flex items-center justify-between border-t border-[#E6E2DA] pt-7">
-        <button
-          onClick={() => goToStep(stepIndex - 1)}
-          disabled={isFirst}
-          className="inline-flex items-center gap-2 border-b border-transparent pb-0.5 text-sm text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918] disabled:opacity-35"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t.prevStep}
-        </button>
+      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E2DA] pt-7">
+        {!isFirst ? (
+          <button
+            onClick={() => goToStep(stepIndex - 1)}
+            className="inline-flex items-center gap-2 border-b border-transparent pb-0.5 text-sm text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t.prevStep}
+          </button>
+        ) : prevLesson ? (
+          <button
+            onClick={() => onSelectLesson(prevLesson.id)}
+            className="inline-flex items-center gap-2 border-b border-transparent pb-0.5 text-sm text-[#625E57] transition-colors hover:border-[#1A1918] hover:text-[#1A1918]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t.prevLesson} ({prevLesson.number})
+          </button>
+        ) : (
+          <span />
+        )}
 
         {!isLast ? (
           <button
@@ -608,5 +689,6 @@ export function LessonPlayer({
         )}
       </footer>
     </article>
+    </>
   );
 }

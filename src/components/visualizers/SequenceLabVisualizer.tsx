@@ -13,9 +13,19 @@ interface SequenceLabVisualizerProps {
 }
 
 const BPE_PRESETS = [
-  { label: 'PT-BR repetitivo', text: 'o gato comeu o rato e o rato fugiu do gato' },
+  {
+    label: 'Política de reembolso',
+    text: 'O cliente devolveu o pedido em 7 dias. Reembolso aprovado após validação do pedido.',
+  },
+  {
+    label: 'Log de erro / stack trace',
+    text: 'ERROR 504 GatewayTimeout: timeout ao chamar /v1/chat/completions (retry=3, timeout=30s)',
+  },
+  {
+    label: 'Documento com negação',
+    text: 'A garantia NÃO cobre danos por líquido. O plano básico NÃO inclui reembolso automático.',
+  },
   { label: 'minbpe clássico', text: 'aaabdaaabacaaabdaaabac' },
-  { label: 'Código Python', text: 'def soma(a, b): return a + b\ndef mult(a, b): return a * b' },
   { label: 'Acentos & emoji', text: 'olá mundo 🚀 olá IA 🚀 coração' },
 ];
 

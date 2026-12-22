@@ -8,6 +8,7 @@ import {
 export const LESSONS_STORAGE_KEY = 'dl-visual-completed-lessons-v1';
 export const MISSIONS_STORAGE_KEY = 'dl-visual-completed-missions-v1';
 export const REVIEW_STORAGE_KEY = 'dl-visual-review-v1';
+export const LAST_LESSON_STORAGE_KEY = 'dl-visual-last-lesson-v1';
 
 export interface ProgressSnapshot {
   version: 1;
@@ -15,6 +16,7 @@ export interface ProgressSnapshot {
   completedLessons: string[];
   completedMissions: string[];
   reviewMap?: ReviewProgressMap;
+  lastVisitedLessonId?: string | null;
 }
 
 function dedupeStrings(items: unknown): string[] {
@@ -52,10 +54,20 @@ function readStoredReviewMap(): ReviewProgressMap {
   }
 }
 
+function readStoredLastLesson(): string | null {
+  try {
+    const raw = localStorage.getItem(LAST_LESSON_STORAGE_KEY);
+    return raw && raw.trim().length > 0 ? raw.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function serializeProgress(
   completedLessons: string[],
   completedMissions: string[],
   reviewMap?: ReviewProgressMap,
+  lastVisitedLessonId?: string | null,
 ): string {
   const snapshot: ProgressSnapshot = {
     version: 1,
@@ -63,6 +75,7 @@ export function serializeProgress(
     completedLessons: dedupeStrings(completedLessons),
     completedMissions: dedupeStrings(completedMissions),
     ...(reviewMap && Object.keys(reviewMap).length > 0 ? { reviewMap } : {}),
+    ...(lastVisitedLessonId ? { lastVisitedLessonId } : {}),
   };
   return JSON.stringify(snapshot, null, 2);
 }
@@ -73,6 +86,7 @@ export function parseProgressImport(
   completedLessons: string[];
   completedMissions: string[];
   reviewMap?: ReviewProgressMap;
+  lastVisitedLessonId?: string | null;
 } | null {
   try {
     const parsed = JSON.parse(rawJson) as Record<string, unknown>;
@@ -84,10 +98,15 @@ export function parseProgressImport(
       parsed.reviewMap && typeof parsed.reviewMap === 'object' && !Array.isArray(parsed.reviewMap)
         ? (parsed.reviewMap as ReviewProgressMap)
         : undefined;
+    const lastVisitedLessonId =
+      typeof parsed.lastVisitedLessonId === 'string' && parsed.lastVisitedLessonId.trim().length > 0
+        ? parsed.lastVisitedLessonId.trim()
+        : undefined;
     return {
       completedLessons: dedupeStrings(parsed.completedLessons),
       completedMissions: dedupeStrings(parsed.completedMissions),
       ...(reviewMap ? { reviewMap } : {}),
+      ...(lastVisitedLessonId ? { lastVisitedLessonId } : {}),
     };
   } catch {
     return null;
@@ -102,6 +121,21 @@ export function useProgress() {
     readStoredList(MISSIONS_STORAGE_KEY),
   );
   const [reviewMap, setReviewMap] = useState<ReviewProgressMap>(() => readStoredReviewMap());
+  const [lastVisitedLessonId, setLastVisitedLessonId] = useState<string | null>(() =>
+    readStoredLastLesson(),
+  );
+
+  useEffect(() => {
+    try {
+      if (lastVisitedLessonId) {
+        localStorage.setItem(LAST_LESSON_STORAGE_KEY, lastVisitedLessonId);
+      } else {
+        localStorage.removeItem(LAST_LESSON_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [lastVisitedLessonId]);
 
   useEffect(() => {
     try {
@@ -152,9 +186,15 @@ export function useProgress() {
     [completedMissionIds],
   );
 
+  const recordLessonVisit = useCallback((lessonId: string) => {
+    if (lessonId.trim().length > 0) {
+      setLastVisitedLessonId(lessonId);
+    }
+  }, []);
+
   const exportProgress = useCallback(
-    () => serializeProgress(completedIds, completedMissionIds, reviewMap),
-    [completedIds, completedMissionIds, reviewMap],
+    () => serializeProgress(completedIds, completedMissionIds, reviewMap, lastVisitedLessonId),
+    [completedIds, completedMissionIds, reviewMap, lastVisitedLessonId],
   );
 
   const importProgress = useCallback((rawJson: string): boolean => {
@@ -165,6 +205,9 @@ export function useProgress() {
     if (parsed.reviewMap) {
       setReviewMap((prev) => ({ ...prev, ...parsed.reviewMap }));
     }
+    if (parsed.lastVisitedLessonId) {
+      setLastVisitedLessonId(parsed.lastVisitedLessonId);
+    }
     return true;
   }, []);
 
@@ -172,15 +215,18 @@ export function useProgress() {
     setCompletedIds([]);
     setCompletedMissionIds([]);
     setReviewMap({});
+    setLastVisitedLessonId(null);
   }, []);
 
   return {
     completedIds,
     completedMissionIds,
     reviewMap,
+    lastVisitedLessonId,
     markCompleted,
     markMissionCompleted,
     rateReviewCard,
+    recordLessonVisit,
     isCompleted,
     isMissionCompleted,
     exportProgress,

@@ -1,21 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Hash, Search, X } from 'lucide-react';
+import { BookOpen, Compass, FlaskConical, Hash, Search, X } from 'lucide-react';
 import { getAllLessons } from '../../data/curriculum';
 import { GLOSSARY } from '../../data/glossary';
+import { DIRECT_LABS } from '../../data/labsCatalog';
+import { AppView } from '../../utils/urlState';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { getLessonText } from '../../i18n/curriculumMetaEn';
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
   onSelectLesson: (lessonId: string) => void;
+  onSelectView: (view: AppView) => void;
 }
 
 interface SearchItem {
   id: string;
-  kind: 'lesson' | 'glossary';
+  kind: 'view' | 'lab' | 'lesson' | 'glossary';
   title: string;
   subtitle: string;
   meta?: string;
-  lessonId: string;
+  lessonId?: string;
+  view?: AppView;
   haystack: string;
 }
 
@@ -26,21 +32,78 @@ function normalize(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-export function CommandPalette({ open, onClose, onSelectLesson }: CommandPaletteProps) {
+export function CommandPalette({
+  open,
+  onClose,
+  onSelectLesson,
+  onSelectView,
+}: CommandPaletteProps) {
+  const { locale, t } = useLanguage();
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const items = useMemo<SearchItem[]>(() => {
-    const lessons: SearchItem[] = getAllLessons().map((l) => ({
-      id: `lesson-${l.id}`,
-      kind: 'lesson',
-      title: `${l.number} ${l.title}`,
-      subtitle: l.subtitle,
-      meta: l.duration,
-      lessonId: l.id,
-      haystack: normalize(`${l.number} ${l.title} ${l.subtitle} ${l.id}`),
+    const views: SearchItem[] = [
+      {
+        id: 'view-home',
+        kind: 'view',
+        title: t.curriculumIndex,
+        subtitle: locale === 'pt' ? 'Voltar para a capa editorial' : 'Back to the editorial home',
+        meta: 'Home',
+        view: 'home',
+        haystack: normalize(`${t.curriculumIndex} home capa inicio trilha`),
+      },
+      {
+        id: 'view-review',
+        kind: 'view',
+        title: t.spacedReview,
+        subtitle:
+          locale === 'pt'
+            ? '43 flashcards conceituais (Ebbinghaus)'
+            : '43 conceptual flashcards (Ebbinghaus)',
+        meta: 'Flashcards',
+        view: 'review',
+        haystack: normalize(`${t.spacedReview} flashcards revisao ebbinghaus review`),
+      },
+      {
+        id: 'view-interviews',
+        kind: 'view',
+        title: t.technicalInterviews,
+        subtitle:
+          locale === 'pt'
+            ? '15 perguntas reais de ML e Deep Learning'
+            : '15 real ML & Deep Learning interview questions',
+        meta: 'Prep',
+        view: 'interviews',
+        haystack: normalize(`${t.technicalInterviews} entrevistas interviews perguntas`),
+      },
+    ];
+
+    const labs: SearchItem[] = DIRECT_LABS.map((lab) => ({
+      id: `lab-${lab.lessonId}`,
+      kind: 'lab',
+      title: lab.title[locale],
+      subtitle: lab.summary[locale],
+      meta: `${lab.tag[locale]} · ${lab.duration}`,
+      lessonId: lab.lessonId,
+      haystack: normalize(
+        `${lab.title.pt} ${lab.title.en} ${lab.summary.pt} ${lab.summary.en} ${lab.tag.pt} ${lab.tag.en} lab simulador ${lab.lessonId}`,
+      ),
     }));
+
+    const lessons: SearchItem[] = getAllLessons().map((l) => {
+      const lt = getLessonText(l, locale);
+      return {
+        id: `lesson-${l.id}`,
+        kind: 'lesson',
+        title: `${l.number} ${lt.title}`,
+        subtitle: lt.subtitle,
+        meta: l.duration,
+        lessonId: l.id,
+        haystack: normalize(`${l.number} ${l.title} ${lt.title} ${l.subtitle} ${lt.subtitle} ${l.id}`),
+      };
+    });
 
     const terms: SearchItem[] = GLOSSARY.map((g) => ({
       id: `term-${g.term}`,
@@ -52,8 +115,8 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
       haystack: normalize(`${g.term} ${g.summary} ${g.shape ?? ''} ${g.lessonId}`),
     }));
 
-    return [...lessons, ...terms];
-  }, []);
+    return [...views, ...labs, ...lessons, ...terms];
+  }, [locale, t]);
 
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
@@ -75,7 +138,11 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
   if (!open) return null;
 
   const choose = (item: SearchItem) => {
-    onSelectLesson(item.lessonId);
+    if (item.view) {
+      onSelectView(item.view);
+    } else if (item.lessonId) {
+      onSelectLesson(item.lessonId);
+    }
     onClose();
   };
 
@@ -103,7 +170,7 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Buscar lições e glossário"
+      aria-label={t.searchPlaceholder}
     >
       <div
         className="w-full max-w-xl overflow-hidden border border-[#E6E2DA] bg-[#FBF9F5] shadow-xl"
@@ -117,7 +184,7 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar lição, sigla ou conceito (ex.: AdamW, CHW, máscara causal)..."
+            placeholder={t.palettePlaceholder}
             className="w-full bg-transparent text-sm text-[#1A1918] placeholder:text-[#625E57]/70 focus:outline-none"
           />
           <button
@@ -132,7 +199,7 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
         <ul className="max-h-96 divide-y divide-[#E6E2DA] overflow-y-auto">
           {filtered.length === 0 ? (
             <li className="px-4 py-8 text-center text-sm text-[#625E57]">
-              Nenhum resultado para "{query}". Tente outro termo ou sigla.
+              {t.paletteNoResults(query)}
             </li>
           ) : (
             filtered.map((item, idx) => {
@@ -147,7 +214,11 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
                     }`}
                   >
                     <span className="mt-0.5 text-[#625E57]">
-                      {item.kind === 'lesson' ? (
+                      {item.kind === 'view' ? (
+                        <Compass className="h-4 w-4" />
+                      ) : item.kind === 'lab' ? (
+                        <FlaskConical className="h-4 w-4 text-[#B84A27]" />
+                      ) : item.kind === 'lesson' ? (
                         <BookOpen className="h-4 w-4" />
                       ) : (
                         <Hash className="h-4 w-4" />
@@ -172,7 +243,7 @@ export function CommandPalette({ open, onClose, onSelectLesson }: CommandPalette
         </ul>
 
         <div className="flex items-center justify-between border-t border-[#E6E2DA] bg-[#F3EFE8] px-4 py-2 text-[11px] text-[#625E57]">
-          <span>Use ↑ ↓ para navegar e Enter para abrir</span>
+          <span>{t.paletteNavHint}</span>
           <span className="font-mono">Esc</span>
         </div>
       </div>

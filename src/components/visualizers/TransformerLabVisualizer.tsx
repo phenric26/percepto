@@ -50,6 +50,52 @@ export function TransformerLabVisualizer({ onMissionComplete }: TransformerLabVi
   const [topP, setTopP] = useState<number>(1.0);
   const [samplingDiagActive, setSamplingDiagActive] = useState(false);
   const [activeTokenIdx, setActiveTokenIdx] = useState<number>(1);
+  const [guidedStep, setGuidedStep] = useState<number | null>(null);
+
+  const GUIDED_TOUR = [
+    {
+      title: '1/3 · Atenção livre (Encoder)',
+      desc: 'Sem máscara causal, "gato" enxerga tanto o passado ("O") quanto o futuro ("preto", "dorme").',
+      apply: () => {
+        setPresetIdx(0);
+        setHeadIdx(0);
+        setCompareHeads(false);
+        setCausal(false);
+        setTemperature(1.0);
+        setActiveTokenIdx(1);
+      },
+    },
+    {
+      title: '2/3 · Máscara Causal (Decoder / GPT)',
+      desc: 'Com Máscara Causal ligada, todas as palavras futuras após "gato" zeram exatamente em 0.00.',
+      apply: () => {
+        setPresetIdx(0);
+        setHeadIdx(0);
+        setCompareHeads(false);
+        setCausal(true);
+        setTemperature(1.0);
+        setActiveTokenIdx(1);
+      },
+    },
+    {
+      title: '3/3 · Temperatura baixa (foco extremo)',
+      desc: 'Baixando T para 0.35, o Softmax concentra quase toda a atenção no token mais compatível.',
+      apply: () => {
+        setPresetIdx(0);
+        setHeadIdx(0);
+        setCompareHeads(false);
+        setCausal(true);
+        setTemperature(0.35);
+        setActiveTokenIdx(3);
+      },
+    },
+  ];
+
+  const runGuidedStep = (idx: number) => {
+    const next = idx % GUIDED_TOUR.length;
+    setGuidedStep(next);
+    GUIDED_TOUR[next].apply();
+  };
 
   const preset = LAB_PRESETS[presetIdx];
   const safeHeadIdx = headIdx < preset.heads.length ? headIdx : 0;
@@ -194,6 +240,38 @@ export function TransformerLabVisualizer({ onMissionComplete }: TransformerLabVi
 
   return (
     <div className="space-y-8">
+      {/* Guided Step-by-Step Tour (3 short steps before free exploration) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2DA] pb-4">
+        <div className="min-w-0 flex-1">
+          <div className="font-mono text-[11px] text-[#625E57]">
+            {guidedStep !== null ? GUIDED_TOUR[guidedStep].title : 'Modo guiado · 3 passos rápidos'}
+          </div>
+          <p className="mt-0.5 text-xs text-[#1A1918]">
+            {guidedStep !== null
+              ? GUIDED_TOUR[guidedStep].desc
+              : 'Primeira vez aqui? Rode o roteiro curto para ver Atenção Livre, Máscara Causal e Temperatura em ação.'}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={() => runGuidedStep(guidedStep === null ? 0 : guidedStep + 1)}
+            className="bg-[#1A1918] px-3 py-1.5 font-mono text-[11px] font-medium text-[#FBF9F5] transition-opacity hover:opacity-85"
+          >
+            {guidedStep === null ? 'Iniciar passo a passo' : 'Próximo passo →'}
+          </button>
+          {guidedStep !== null && (
+            <button
+              type="button"
+              onClick={() => setGuidedStep(null)}
+              className="border-b border-[#E6E2DA] pb-0.5 font-mono text-[11px] text-[#625E57] hover:text-[#1A1918]"
+            >
+              Explorar livre
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Top sentence presets & head mode */}
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#E6E2DA] pb-4">
         <div className="flex flex-wrap gap-4 text-xs">
