@@ -121,6 +121,19 @@ Antes de considerar qualquer nova lição ou edição pronta, valide também os 
 
 ---
 
+## Diretrizes de Engenharia Prática (Módulos 5+ e Revisões)
+
+Além dos 5 blocos pedagógicos acima, todo novo módulo ou revisão de lição-chave deve incorporar as práticas abaixo para conectar fundamentos matemáticos à engenharia real de IA em produção:
+
+1. **Checkpoint de Revisão ao Final do Módulo:** todo módulo deve encerrar com **3 a 4 questões rápidas de múltipla escolha** (`src/data/moduleCheckpoints.ts`) com feedback imediato e explicação curta, fixando os conceitos centrais (ex.: *Backprop*, *Conv2D*, *Self-Attention*, *LoRA*, *RAG*).
+2. **Restrição Física ou Financeira Real (VRAM / $/mês):** sempre que o conceito envolver memória, latência ou volume de tokens (`KV Cache`, `Quantização`, `RAG`, `Batching`, `Context Window`), traduza a matemática em limites reais de hardware ou custo (ex.: *"cabe em uma RTX 3060 de 12 GB ou estoura a VRAM?"* ou *"quanto esse chunk/formato custa em 20k–100k requisições/dia?"*).
+3. **Faixa "Onde isso aparece na prática":** em lições-chave, inclua uma mini-tabela editorial aberta de observabilidade/diagnóstico em produção (`Sinal → O que observar → O que fazer`), acompanhada do snippet copiável em PyTorch/Python puro (`CodeBridge`).
+4. **Exemplos de Produto Real (não apenas frases abstratas):** nos laboratórios de texto, BPE, Embeddings e RAG, priorize cenários que pareçam sistemas reais (ex.: *política de reembolso*, *log de erro / stack trace*, *documento com negação*), destacando espaços invisíveis e metadados reais de tokenização.
+5. **Modo Guiado em Simuladores Densos:** em laboratórios com muitos controles ou matrizes, ofereça um roteiro curto `Passo a passo` (`Play / Próximo`, 3–4 etapas) antes da exploração livre, evitando sobrecarga cognitiva no primeiro contato.
+6. **Curadoria Explícita de Tempo e Fontes:** informe tempo estimado por lição e tempo total por módulo na capa, mantendo as referências acadêmicas/frontier sincronizadas em `src/data/references.ts`.
+
+---
+
 ## Diretriz de Design de Frontend
 Para qualquer criação ou refatoração de UI, layout, tipografia, paleta ou microcopy da interface, leia e siga obrigatoriamente a skill local `.agent/skills/frontend-design/SKILL.md`.
 
