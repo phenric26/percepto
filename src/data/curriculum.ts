@@ -4,6 +4,43 @@ import { MODULE_3_LESSONS } from './module3';
 import { MODULE_4_LESSONS } from './module4';
 import { MODULE_5_LESSONS } from './module5';
 
+export interface CurriculumVolume {
+  id: 1 | 2 | 3;
+  roman: 'I' | 'II' | 'III';
+  title: { pt: string; en: string };
+  subtitle: { pt: string; en: string };
+}
+
+export const CURRICULUM_VOLUMES: CurriculumVolume[] = [
+  {
+    id: 1,
+    roman: 'I',
+    title: { pt: 'Vol. I — Fundamentos & Transformers', en: 'Vol. I — Foundations & Transformers' },
+    subtitle: {
+      pt: 'Do Perceptron ao Mini-GPT treinável no navegador.',
+      en: 'From the Perceptron to a browser-trainable Mini-GPT.',
+    },
+  },
+  {
+    id: 2,
+    roman: 'II',
+    title: { pt: 'Vol. II — Engenharia de Sistemas de IA', en: 'Vol. II — AI Systems Engineering' },
+    subtitle: {
+      pt: 'RAG híbrido, agentes, evals, observabilidade e inferência em produção.',
+      en: 'Hybrid RAG, agents, evals, observability, and production inference.',
+    },
+  },
+  {
+    id: 3,
+    roman: 'III',
+    title: { pt: 'Vol. III — Fronteira & Pesquisa', en: 'Vol. III — Frontier & Research' },
+    subtitle: {
+      pt: 'Modelos multimodais, difusão, RL clássico e pós-treinamento (RLHF, DPO, GRPO).',
+      en: 'Multimodal models, diffusion, classic RL, and post-training (RLHF, DPO, GRPO).',
+    },
+  },
+];
+
 export const CURRICULUM: Module[] = [
   {
     id: 'module-1',
@@ -1219,12 +1256,130 @@ export const CURRICULUM: Module[] = [
   {
     id: 'module-5',
     number: 5,
+    volume: 1,
     title: 'Do Bloco Transformer ao LLM Real',
     description:
       'Como transformar um bloco Transformer em um LLM prático: amostragem (Temperatura, Top-k, Top-p), KV Cache, Fine-Tuning eficiente com LoRA, Quantização e RAG.',
     status: 'available',
     topics: ['Amostragem', 'KV Cache', 'LoRA', 'Quantização', 'RAG & Contexto'],
     lessons: MODULE_5_LESSONS,
+  },
+  // =========================================================================
+  // Vol. II — Engenharia de Sistemas de IA (Módulos 6 a 9)
+  // =========================================================================
+  {
+    id: 'module-6',
+    number: 6,
+    volume: 2,
+    title: 'RAG Avançado & Busca Híbrida',
+    description:
+      'Fecha as lacunas do RAG ingênuo e mostra como sistemas reais recuperam informação com confiabilidade: BM25, RRF híbrido, chunking avançado, reranking e avaliação.',
+    status: 'coming-soon',
+    topics: [
+      'BM25 vs. Vetorial',
+      'Busca Híbrida & RRF (slider α)',
+      'Chunking Fixo / Recursivo / Semântico',
+      'Reranking (Bi-encoder vs. Cross-encoder)',
+      'Avaliação (Recall@k, MRR, Faithfulness)',
+    ],
+    lessons: [],
+  },
+  {
+    id: 'module-7',
+    number: 7,
+    volume: 2,
+    title: 'Agentes & Sistemas Multi-Agentes',
+    description:
+      'Desmistifica agentes mostrando o loop determinístico por baixo de qualquer framework: Tool Calling + MCP, ReAct, memória, padrões multi-agente e segurança.',
+    status: 'coming-soon',
+    topics: [
+      'Tool Calling, Structured Outputs & MCP',
+      'Loop ReAct (Reason → Act → Observe)',
+      'Memória de Curto/Longo Prazo & Estado',
+      'Orquestração Multi-Agente',
+      'Prompt Injection, Sandboxing & HITL',
+    ],
+    lessons: [],
+  },
+  {
+    id: 'module-8',
+    number: 8,
+    volume: 2,
+    title: 'Evals, Observabilidade & Confiabilidade',
+    description:
+      'Fecha o ciclo de engenharia respondendo se uma mudança melhorou ou quebrou o sistema: testes determinísticos, LLM-as-a-Judge, golden datasets e tracing p50/p95/p99.',
+    status: 'coming-soon',
+    topics: [
+      'Testes Determinísticos vs. LLM-as-a-Judge',
+      'Golden Datasets & Regressão',
+      'Tracing de Latência e Custo (p50/p95/p99)',
+    ],
+    lessons: [],
+  },
+  {
+    id: 'module-9',
+    number: 9,
+    volume: 2,
+    title: 'Inferência, Eficiência & Produção (AI Systems)',
+    description:
+      'Traduz a matemática de Transformers para restrições reais de GPU e latência: Prefill vs. Decode, GQA, FlashAttention, MoE, Speculative Decoding e Continuous Batching.',
+    status: 'coming-soon',
+    topics: [
+      'Prefill vs. Decode (TTFT & TPOT)',
+      'GQA, MQA, FlashAttention & MoE',
+      'Speculative Decoding & Prefix Caching',
+      'Continuous Batching',
+      'Orçamento de Contexto & Custos',
+    ],
+    lessons: [],
+  },
+  // =========================================================================
+  // Vol. III — Fronteira & Pesquisa (Módulos 10 a 12)
+  // =========================================================================
+  {
+    id: 'module-10',
+    number: 10,
+    volume: 3,
+    title: 'Modelos Multimodais & Generativos Não-Autoregressivos',
+    description:
+      'Além do texto autoregressivo: Vision Transformers (ViT) e CLIP, espaço latente com VAEs, Difusão e Flow Matching (DiT) e solvers numéricos (Euler vs. Runge-Kutta).',
+    status: 'coming-soon',
+    topics: [
+      'Vision Transformers (ViT) & CLIP',
+      'VAEs & Espaço Latente',
+      'Difusão & Flow Matching (DiT)',
+      'Solvers Numéricos (Euler vs. RK)',
+    ],
+    lessons: [],
+  },
+  {
+    id: 'module-11',
+    number: 11,
+    volume: 3,
+    title: 'Aprendizado por Reforço (RL Clássico)',
+    description:
+      'A base matemática de decisão sequencial que fundamenta o alinhamento moderno: MDP, Bellman, exploração vs. explotação (ε-greedy) e DQN vs. PPO.',
+    status: 'coming-soon',
+    topics: [
+      'MDP, Bellman & ε-greedy (Gridworld)',
+      'DQN vs. PPO (Clipped Objective)',
+    ],
+    lessons: [],
+  },
+  {
+    id: 'module-12',
+    number: 12,
+    volume: 3,
+    title: 'Pós-Treinamento, Alinhamento & Raciocínio',
+    description:
+      'Como um modelo base vira um assistente confiável capaz de raciocinar passo a passo: RLHF vs. DPO, GRPO com Test-Time Compute e Reward Hacking / Sycophancy.',
+    status: 'coming-soon',
+    topics: [
+      'RLHF vs. DPO',
+      'GRPO & Test-Time Compute',
+      'Reward Hacking & Sycophancy',
+    ],
+    lessons: [],
   },
 ];
 

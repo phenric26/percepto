@@ -27,6 +27,41 @@ export const MODULE_META_EN: Record<string, { title: string; description: string
     description:
       'Autoregressive sampling (T, Top-k, Top-p), KV Cache, Supervised Fine-Tuning, LoRA, INT4/INT8 quantization, Context Window, RAG, and a browser-trainable Mini-GPT.',
   },
+  'module-6': {
+    title: 'Advanced RAG & Hybrid Search',
+    description:
+      'Closes the gaps of naive RAG: BM25 lexical search, hybrid Reciprocal Rank Fusion (RRF), advanced chunking, Cross-Encoder reranking, and RAG evaluation.',
+  },
+  'module-7': {
+    title: 'Agents & Multi-Agent Systems',
+    description:
+      'Demystifies agents via deterministic model loops: Tool Calling & MCP, ReAct, short/long-term memory, multi-agent orchestration graphs, and sandboxing/HITL.',
+  },
+  'module-8': {
+    title: 'Evals, Observability & Reliability',
+    description:
+      'Know whether a change helped or broke production: deterministic assertions vs. LLM-as-a-Judge, golden datasets & regression, and p50/p95/p99 latency/cost tracing.',
+  },
+  'module-9': {
+    title: 'Inference, Efficiency & AI Systems',
+    description:
+      'Translates Transformer math into real GPU and latency constraints: Prefill vs. Decode, GQA/FlashAttention/MoE, Speculative Decoding, Continuous Batching, and budgets.',
+  },
+  'module-10': {
+    title: 'Multimodal & Non-Autoregressive Generative Models',
+    description:
+      'Beyond autoregressive text: Vision Transformers (ViT) & CLIP, VAEs & latent space, Diffusion & Flow Matching (DiT), and numerical solvers (Euler vs. Runge-Kutta).',
+  },
+  'module-11': {
+    title: 'Reinforcement Learning (Classic RL)',
+    description:
+      'Sequential decision-making foundations behind modern alignment: MDPs, Bellman equations, ε-greedy exploration in Gridworld, and DQN vs. PPO.',
+  },
+  'module-12': {
+    title: 'Post-Training, Alignment & Reasoning',
+    description:
+      'How a base text-completer becomes a reliable reasoning assistant: RLHF vs. DPO, GRPO & Test-Time Compute, and Reward Hacking / Sycophancy.',
+  },
 };
 
 export const LESSON_META_EN: Record<string, { title: string; subtitle?: string }> = {

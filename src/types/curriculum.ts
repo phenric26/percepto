@@ -177,6 +177,7 @@ export interface Lesson {
 export interface Module {
   id: string;
   number: number;
+  volume?: 1 | 2 | 3;
   title: string;
   description: string;
   status: 'available' | 'coming-soon';
