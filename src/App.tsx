@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
-import { getAllLessons, getLessonById } from './data/curriculum';
+import { CURRICULUM, getAllLessons, getLessonById } from './data/curriculum';
 import { GLOSSARY } from './data/glossary';
 import { useProgress } from './hooks/useProgress';
 import { Sidebar } from './components/layout/Sidebar';
@@ -48,14 +48,22 @@ export function App() {
     completedIds,
     completedMissionIds,
     reviewMap,
+    lastVisitedLessonId,
     markCompleted,
     markMissionCompleted,
     rateReviewCard,
+    recordLessonVisit,
     isCompleted,
     exportProgress,
     importProgress,
     resetProgress,
   } = useProgress();
+
+  useEffect(() => {
+    if (activeLessonId) {
+      recordLessonVisit(activeLessonId);
+    }
+  }, [activeLessonId, recordLessonVisit]);
 
   const dueReviewCount = useMemo(
     () =>
@@ -76,7 +84,11 @@ export function App() {
     [allLessons],
   );
   const activeLesson = activeLessonId ? getLessonById(activeLessonId) ?? null : null;
+  const activeModule = activeLesson
+    ? CURRICULUM.find((m) => m.id === activeLesson.moduleId) ?? null
+    : null;
   const currentIdx = activeLesson ? allLessons.findIndex((l) => l.id === activeLesson.id) : -1;
+  const prevLesson = currentIdx > 0 ? allLessons[currentIdx - 1] : null;
   const nextLesson =
     currentIdx >= 0 && currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
 
@@ -246,6 +258,8 @@ export function App() {
           {activeLesson ? (
             <LessonPlayer
               lesson={activeLesson}
+              module={activeModule}
+              prevLesson={prevLesson}
               nextLesson={nextLesson}
               initialStepIndex={stepIndex}
               isCompleted={isCompleted(activeLesson.id)}
@@ -288,8 +302,10 @@ export function App() {
               completedMissionCount={completedMissionIds.length}
               totalMissions={totalMissions}
               dueReviewCount={dueReviewCount}
+              lastVisitedLessonId={lastVisitedLessonId}
               onSelectLesson={handleSelectLesson}
               onSelectView={handleSelectView}
+              onOpenSearch={() => setSearchOpen(true)}
               onExportProgress={exportProgress}
               onImportProgress={importProgress}
             />
@@ -301,6 +317,7 @@ export function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         onSelectLesson={handleSelectLesson}
+        onSelectView={handleSelectView}
       />
     </div>
   );

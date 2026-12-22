@@ -1,5 +1,16 @@
-import { BookOpen, Briefcase, Check, Layers, Lock, RotateCcw, Search } from 'lucide-react';
-import { CURRICULUM, getAllLessons } from '../../data/curriculum';
+import { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  Briefcase,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Layers,
+  Lock,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
+import { CURRICULUM, CURRICULUM_VOLUMES, getAllLessons } from '../../data/curriculum';
 import { AppView } from '../../utils/urlState';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { getLessonText, getModuleText } from '../../i18n/curriculumMetaEn';
@@ -34,6 +45,25 @@ export function Sidebar({
   const { locale, setLocale, t } = useLanguage();
   const totalLessons = getAllLessons().length;
   const pct = totalLessons > 0 ? Math.round((completedIds.length / totalLessons) * 100) : 0;
+
+  const activeModuleId =
+    CURRICULUM.find((m) => m.lessons.some((l) => l.id === activeLessonId))?.id ?? 'module-1';
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>(() => ({
+    [activeModuleId]: true,
+  }));
+
+  useEffect(() => {
+    if (activeLessonId) {
+      const modId = CURRICULUM.find((m) => m.lessons.some((l) => l.id === activeLessonId))?.id;
+      if (modId) {
+        setOpenModules((prev) => (prev[modId] ? prev : { ...prev, [modId]: true }));
+      }
+    }
+  }, [activeLessonId]);
+
+  const toggleModule = (modId: string) => {
+    setOpenModules((prev) => ({ ...prev, [modId]: !prev[modId] }));
+  };
 
   return (
     <aside className="flex h-full w-68 shrink-0 flex-col border-r border-[#E6E2DA] bg-[#F3EFE8]">
@@ -156,66 +186,99 @@ export function Sidebar({
           {t.technicalInterviews}
         </button>
 
-        <div className="space-y-6">
-          {CURRICULUM.map((mod) => {
-            const modText = getModuleText(mod, locale);
+        <div className="space-y-4">
+          {CURRICULUM_VOLUMES.map((vol) => {
+            const volModules = CURRICULUM.filter((m) => (m.volume ?? 1) === vol.id);
+            if (volModules.length === 0) return null;
             return (
-            <div key={mod.id}>
-              <div className="mb-1 flex items-center justify-between px-3">
-                <span className="font-mono text-[11px] font-medium text-[#1A1918]">
-                  {t.moduleWord} {mod.number}
-                </span>
-                {mod.status === 'coming-soon' && (
-                  <span className="text-[11px] text-[#625E57]">{t.comingSoon}</span>
-                )}
-              </div>
-              <div className="mb-2 px-3 text-xs text-[#625E57]">{modText.title}</div>
-
-              {mod.status === 'available' ? (
-                <ul className="space-y-0.5">
-                  {mod.lessons.map((lesson) => {
-                    const isActive = activeLessonId === lesson.id;
-                    const done = completedIds.includes(lesson.id);
-                    const lessonText = getLessonText(lesson, locale);
-                    return (
-                      <li key={lesson.id}>
-                        <button
-                          onClick={() => onSelectLesson(lesson.id)}
-                          className={`group flex w-full items-start gap-2.5 border-l-2 px-3 py-1.5 text-left text-xs transition-colors ${
-                            isActive
-                              ? 'border-[#1A1918] bg-[#FBF9F5]/80 font-medium text-[#1A1918]'
-                              : 'border-transparent text-[#625E57] hover:text-[#1A1918]'
-                          }`}
-                        >
-                          <span className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center">
-                            {done ? (
-                              <Check className="h-3 w-3 stroke-[2.5] text-[#1A1918]" />
-                            ) : (
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  isActive ? 'bg-[#1A1918]' : 'bg-[#C9C3B8]'
-                                }`}
-                              />
-                            )}
-                          </span>
-                          <span className="leading-snug">
-                            <span className="mr-1.5 font-mono text-[11px] tabular-nums opacity-70">
-                              {lesson.number}
-                            </span>
-                            {lessonText.title}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <div className="mx-3 flex items-center gap-2 border-l border-[#E6E2DA] py-1 pl-3 text-[11px] text-[#625E57]">
-                  <Lock className="h-3 w-3 shrink-0 opacity-60" />
-                  <span>{mod.topics.slice(0, 2).join(', ')}</span>
+              <div key={vol.id} className="space-y-1.5">
+                <div className="px-3 font-mono text-[10px] text-[#625E57]">
+                  Vol. {vol.roman}
                 </div>
-              )}
-            </div>
+                {volModules.map((mod) => {
+                  const modText = getModuleText(mod, locale);
+                  const isAvailable = mod.status === 'available';
+                  const isOpen = Boolean(openModules[mod.id]);
+                  const doneCount = mod.lessons.filter((l) => completedIds.includes(l.id)).length;
+                  const modNum = String(mod.number).padStart(2, '0');
+
+                  return (
+                    <div key={mod.id} className="border-b border-[#E6E2DA]/70 pb-1.5 last:border-b-0">
+                      <button
+                        type="button"
+                        onClick={() => isAvailable && toggleModule(mod.id)}
+                        aria-expanded={isAvailable ? isOpen : undefined}
+                        className={`flex w-full items-start justify-between gap-2 px-3 py-1.5 text-left transition-colors ${
+                          isAvailable ? 'hover:text-[#1A1918]' : 'cursor-default opacity-60'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-[#1A1918] tabular-nums">
+                            <span>{modNum}</span>
+                            {isAvailable ? (
+                              <span className="font-normal text-[#625E57]">
+                                · {doneCount}/{mod.lessons.length}
+                              </span>
+                            ) : (
+                              <span className="font-normal text-[#625E57]">· {t.comingSoon}</span>
+                            )}
+                          </div>
+                          <div className="truncate text-xs text-[#625E57]">{modText.title}</div>
+                        </div>
+                        <span className="mt-0.5 shrink-0 text-[#625E57]">
+                          {!isAvailable ? (
+                            <Lock className="h-3 w-3 opacity-60" />
+                          ) : isOpen ? (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isAvailable && isOpen && (
+                        <ul className="mt-1 space-y-0.5">
+                          {mod.lessons.map((lesson) => {
+                            const isActive = activeLessonId === lesson.id;
+                            const done = completedIds.includes(lesson.id);
+                            const lessonText = getLessonText(lesson, locale);
+                            return (
+                              <li key={lesson.id}>
+                                <button
+                                  onClick={() => onSelectLesson(lesson.id)}
+                                  className={`group flex w-full items-start gap-2.5 border-l-2 px-3 py-1.5 text-left text-xs transition-colors ${
+                                    isActive
+                                      ? 'border-[#1A1918] bg-[#FBF9F5]/80 font-medium text-[#1A1918]'
+                                      : 'border-transparent text-[#625E57] hover:text-[#1A1918]'
+                                  }`}
+                                >
+                                  <span className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center">
+                                    {done ? (
+                                      <Check className="h-3 w-3 stroke-[2.5] text-[#1A1918]" />
+                                    ) : (
+                                      <span
+                                        className={`h-1.5 w-1.5 rounded-full ${
+                                          isActive ? 'bg-[#1A1918]' : 'bg-[#C9C3B8]'
+                                        }`}
+                                      />
+                                    )}
+                                  </span>
+                                  <span className="leading-snug">
+                                    <span className="mr-1.5 font-mono text-[11px] tabular-nums opacity-70">
+                                      {lesson.number}
+                                    </span>
+                                    {lessonText.title}
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             );
           })}
         </div>
